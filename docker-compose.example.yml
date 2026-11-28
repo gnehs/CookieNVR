@@ -11,6 +11,7 @@ services:
     # 兩者都靠 mDNS。HKSV 每台攝影機佔一個 port（預設從 51826 起；主機上已有 Homebridge 時會自動跳過被佔用的 port）。
     # bridge 網路下 mDNS 廣播出不去，HA 那邊改成手動輸入網址，之後一樣在網頁上按「允許」就好。
     # network_mode: host
+    # Apple 家庭只在有預設路由的介面上廣播（Docker 的 bridge 不算）；要指定別的介面，設 HOMEKIT_INTERFACES=br0（逗號分隔的介面名稱或 IP）。
     # 自動發現的相關環境變數（都是選用）：
     #   DISCOVERY=false   不在區域網路上廣播
     #   PUBLIC_PORT=8765  廣播出去的網頁埠；只有對外看到的埠和 PORT 不同時（例如 br0 加埠轉址）才需要

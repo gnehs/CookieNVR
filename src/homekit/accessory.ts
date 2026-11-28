@@ -42,6 +42,8 @@ export interface AccessoryDeps {
   hap: Hap;
   ffmpegBin: string;
   version: string;
+  /** Interfaces to advertise and listen on; undefined means all of them. */
+  bind: string[] | undefined;
   /** The newest snapshot from the main process, or null. */
   snapshot(cameraId: string): Promise<Uint8Array | null>;
   /** Status or sessions changed. */
@@ -159,6 +161,7 @@ export class CameraAccessory {
         port: identity.port,
         category: IP_CAMERA,
         advertiser: "ciao" as HAP.MDNSAdvertiser,
+        bind: this.deps.bind,
         addIdentifyingMaterial: false,
       });
       this.published = true;

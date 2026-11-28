@@ -46,6 +46,7 @@ services:
 - Unraid：如果「錄影與儲存」顯示錄影和 appdata 在同一顆硬碟，通常是 `recordings` 共享的主要儲存是快取池。想直接寫進陣列，把該共享的主要儲存改成陣列（次要儲存留空）；保留快取池為主要、陣列為次要也可以，但錄影會先佔用快取池，等 Mover 搬走。
 - 設了 `PUID`／`PGID` 時，啟動時會把 `/data` 與錄影目錄交給這個使用者。第一次（或改了數字）會把整個目錄走一遍，錄影多時要等一下，之後就不再掃。`UMASK`（預設 `022`）決定新檔案的權限，`002` 讓同群組也能改。在設定頁把儲存路徑改到別的掛載點前，先在主機上把那個目錄交給同一個使用者。
 - 要讓 Home Assistant 自動發現，或使用 Apple 家庭，改用 host 網路（`network_mode: host`，拿掉 `ports`）。
+- Apple 家庭的配件只在有預設路由的網路介面（通常是 `br0` 或 `eth0`）上廣播與監聽，Docker 建的 bridge 不算在內，免得 iPhone 拿到 172.x 這類連不到的位址、加入配件時一直停在「連線中」。要指定別的介面，設 `HOMEKIT_INTERFACES`（逗號分隔的介面名稱或 IP，例如 `HOMEKIT_INTERFACES=br0`）。
 
 完整的設定（host 網路、Intel 內顯、Nvidia）見 [`docker-compose.example.yml`](docker-compose.example.yml)。
 

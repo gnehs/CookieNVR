@@ -5,6 +5,7 @@ import { join } from "node:path";
 import pkg from "../../package.json";
 import { installChaCha20Poly1305 } from "./chacha.ts";
 import { compactDeviceId, createRoutedStore } from "./hap-storage.ts";
+import { hapBindFromSystem } from "./interfaces.ts";
 import { encode, LineReader, parseToWorker, SocketWriter, type AccessoryConfig, type FromWorker, type ToWorker } from "./protocol.ts";
 import type { CameraAccessory as CameraAccessoryType } from "./accessory.ts";
 
@@ -90,9 +91,13 @@ function changed(): void {
   queueMicrotask(sendStatus);
 }
 
+const hapBind = hapBindFromSystem();
+log(`advertising and listening on ${hapBind.reason}`);
+
 const deps = {
   hap,
   ffmpegBin,
+  bind: hapBind.bind,
   version: pkg.version,
   changed,
   log,
