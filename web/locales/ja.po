@@ -1479,10 +1479,6 @@ msgid "Change and save"
 msgstr "変更して保存"
 
 #: web/pages/settings-cameras/DetectSection.tsx
-msgid "Change area {area}"
-msgstr "変化範囲 {area}"
-
-#: web/pages/settings-cameras/DetectSection.tsx
 msgid "Change area larger than"
 msgstr "変化範囲がこれを超えたら"
 
@@ -3469,10 +3465,6 @@ msgstr "その他のカテゴリ（{moreSelected} 件選択中）"
 #: web/detect/object-model.ts
 msgid "More checks per second confirm what's in the picture sooner, but use more computer resources. The recommended value is fine for most setups."
 msgstr "回数が多いほど映っているものを早く判断できますが、コンピューターのリソースも多く使います。ほとんどの場合、おすすめの値のままで問題ありません。"
-
-#: web/pages/settings-cameras/DetectSection.tsx
-msgid "More options"
-msgstr "その他のオプション"
 
 #: web/pages/settings-cameras/form-model.ts
 msgid "Most setups need no changes"
@@ -6296,10 +6288,6 @@ msgstr "イベント終了までの待機"
 #: web/pages/settings-cameras/HomekitSection.tsx
 msgid "Waiting to be added in the Home app"
 msgstr "ホームアプリでの追加を待っています"
-
-#: web/pages/settings-cameras/DetectSection.tsx
-msgid "Waits {cooldown} sec before ending"
-msgstr "終了まで {cooldown} 秒待機"
 
 #: web/pages/settings-cameras/HomekitSection.tsx
 msgid "Watch this camera in the Home app on iPhone, iPad, or Mac, and get notified when there is motion."

@@ -24,7 +24,10 @@ export function SensitivitySuggestion({ cameraId, saved, value, objectsOn, activ
   if (!recognizing) {
     return (
       <div className="set-block">
-        <p className="hint sug-note">{t`Turn on object recognition for this camera and CookieNVR can suggest a sensitivity, based on which motions turn out to contain something.`}</p>
+        <div className="callout">
+          <Icon name="info" />
+          <span>{t`Turn on object recognition for this camera and CookieNVR can suggest a sensitivity, based on which motions turn out to contain something.`}</span>
+        </div>
       </div>
     );
   }
@@ -35,17 +38,23 @@ export function SensitivitySuggestion({ cameraId, saved, value, objectsOn, activ
     const { need, objects, empty } = s;
     return (
       <div className="set-block">
-        <p className="hint sug-note">{t`Collecting data to suggest a sensitivity. It needs at least ${need} motions where an object was recognized and ${need} where nothing was. So far: ${objects} and ${empty}.`}</p>
+        <div className="callout">
+          <Icon name="info" />
+          <span>{t`Collecting data to suggest a sensitivity. It needs at least ${need} motions where an object was recognized and ${need} where nothing was. So far: ${objects} and ${empty}.`}</span>
+        </div>
       </div>
     );
   }
   if (s.state === "none") {
     return (
       <div className="set-block">
-        <p className="hint sug-note">{t`No change to suggest. In the last 14 days, no less sensitive setting could skip enough of the motion where nothing was recognized while keeping all the motion with objects.`}</p>
-        {modeOf(value.objectMode) === "annotate" ? (
-          <p className="hint sug-note">{t`If those events still bother you, for example a bug right in front of the lens, set object detection below to "Filter": events are then created only when something you watch for is recognized. Anything recognition misses gets no event, though 24-hour recording keeps it.`}</p>
-        ) : null}
+        <div className="callout sug">
+          <Icon name="info" />
+          <div className="sug-body">
+            <p>{t`No change to suggest. In the last 14 days, no less sensitive setting could skip enough of the motion where nothing was recognized while keeping all the motion with objects.`}</p>
+            {modeOf(value.objectMode) === "annotate" ? <p>{t`If those events still bother you, for example a bug right in front of the lens, set object detection below to "Filter": events are then created only when something you watch for is recognized. Anything recognition misses gets no event, though 24-hour recording keeps it.`}</p> : null}
+          </div>
+        </div>
       </div>
     );
   }

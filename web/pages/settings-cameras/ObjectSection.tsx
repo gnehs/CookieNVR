@@ -54,7 +54,7 @@ export function ObjectSection({ value, onChange, zones }: { value: ObjectFields;
   const moreTitle = moreSelected > 0 ? t`More categories (${moreSelected} selected)` : t`More categories`;
 
   return (
-    <div className="set-rows obj-section">
+    <div className="detect-group detect-titled obj-section">
       <SettingRow
         title={t`Object detection`}
         desc={OBJECT_MODES.find((m) => m.value === mode)!.desc}

@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CameraDto } from "../../../src/api-types.ts";
-import { DEFAULT_DETECT, LIMITS, SENSITIVITY_PRESETS } from "../../../src/detect/config.ts";
+import { LIMITS, SENSITIVITY_PRESETS } from "../../../src/detect/config.ts";
 import type { DetectConfig, DetectSource } from "../../../src/types.ts";
 import { api } from "../../api.ts";
 import { ptzQuery } from "../../data/queries.ts";
@@ -12,7 +12,7 @@ import { modeOf } from "../../detect/object-model.ts";
 import { areaToPos, formatArea, posToArea, posToThreshold, sensitivityOf, thresholdToPos, type Sensitivity } from "../../detect/model.ts";
 import { Choice, Segmented, Switch } from "../../ui/controls.tsx";
 import { Icon } from "../../ui/Icon.tsx";
-import { SettingRow, SettingsDisclosure } from "../../ui/SettingRow.tsx";
+import { SettingRow } from "../../ui/SettingRow.tsx";
 import { Range } from "./bits.tsx";
 import { ObjectSection } from "./ObjectSection.tsx";
 import { ScoreMeter } from "./ScoreMeter.tsx";
@@ -136,7 +136,6 @@ export function DetectSection({ camera, value, saved, onChange, onvif, active, o
   const needOnvif = d.source !== "pixel" && !onvif;
   const area = formatArea(d.minArea);
   const areaText = t`${area} of the picture`;
-  const cooldown = d.cooldownSec;
 
   return (
     <>
@@ -159,21 +158,22 @@ export function DetectSection({ camera, value, saved, onChange, onvif, active, o
               </span>
             </p>
           </div>
-          <div className="set-rows" hidden={!pixel}>
-            <div className="set-block">
-              {live ? (
-                <MaskPreview camera={camera} masks={d.masks} onMasks={(masks) => onChange({ masks })} live={wantLive}>
-                  <div className="detect-meter-slot">{wantLive ? <ScoreMeter cameraId={camera.id} minArea={d.minArea} threshold={d.threshold} thresholdPending={d.threshold !== saved.threshold} masksPending={!sameMasks(d.masks, saved.masks)} /> : null}</div>
-                </MaskPreview>
-              ) : (
-                <div className="detect-preview-ph">
-                  <span className="cam-ph">
-                    <Icon name="power" size={22} />
-                  </span>
-                  <p>{t`This camera is disabled. Enable it and save to see the picture here and draw areas that shouldn't be detected.`}</p>
-                </div>
-              )}
-            </div>
+          <div className="set-block" hidden={!pixel}>
+            {live ? (
+              <MaskPreview camera={camera} masks={d.masks} onMasks={(masks) => onChange({ masks })} live={wantLive}>
+                <div className="detect-meter-slot">{wantLive ? <ScoreMeter cameraId={camera.id} minArea={d.minArea} threshold={d.threshold} thresholdPending={d.threshold !== saved.threshold} masksPending={!sameMasks(d.masks, saved.masks)} /> : null}</div>
+              </MaskPreview>
+            ) : (
+              <div className="detect-preview-ph">
+                <span className="cam-ph">
+                  <Icon name="power" size={22} />
+                </span>
+                <p>{t`This camera is disabled. Enable it and save to see the picture here and draw areas that shouldn't be detected.`}</p>
+              </div>
+            )}
+          </div>
+          {/* 一個區塊一件事，區塊之間才有分隔線：靈敏度與它的滑桿、建議放在一起 */}
+          <div className="detect-group detect-titled" hidden={!pixel}>
             <SettingRow
               title={t`Sensitivity`}
               desc={sensitivityHint(sens)}
@@ -203,6 +203,20 @@ export function DetectSection({ camera, value, saved, onChange, onvif, active, o
                 </div>
               </div>
             </div>
+            <div className="set-block">
+              <div className="range-field">
+                <div className="range-label">
+                  <span id={areaId}>{t`Change area larger than`}</span>
+                  <span className="range-value num">{areaText}</span>
+                </div>
+                <div className="range-row">
+                  <span className="range-end">{t`Small`}</span>
+                  <Range key={rev} aria-labelledby={areaId} aria-valuetext={areaText} initial={areaToPos(d.minArea)} onInput={(pos) => onChange({ minArea: posToArea(pos) })} />
+                  <span className="range-end">{t`Large`}</span>
+                </div>
+                <small className="hint">{t`Motion counts only when an area this large changes. Raise it to ignore small animals and falling leaves. The live motion curve follows.`}</small>
+              </div>
+            </div>
             <SensitivitySuggestion
               cameraId={camera.id}
               saved={saved}
@@ -218,25 +232,7 @@ export function DetectSection({ camera, value, saved, onChange, onvif, active, o
               }}
             />
           </div>
-          <SettingsDisclosure
-            title={t`More options`}
-            summary={`${d.source !== "onvif" ? `${t`Change area ${area}`} · ` : ""}${t`Waits ${cooldown} sec before ending`}`}
-            defaultOpen={d.minArea !== DEFAULT_DETECT.minArea || d.cooldownSec !== DEFAULT_DETECT.cooldownSec || d.maxEventSec !== DEFAULT_DETECT.maxEventSec}
-          >
-            <div className="set-block" hidden={!pixel}>
-              <div className="range-field">
-                <div className="range-label">
-                  <span id={areaId}>{t`Change area larger than`}</span>
-                  <span className="range-value num">{areaText}</span>
-                </div>
-                <div className="range-row">
-                  <span className="range-end">{t`Small`}</span>
-                  <Range key={rev} aria-labelledby={areaId} aria-valuetext={areaText} initial={areaToPos(d.minArea)} onInput={(pos) => onChange({ minArea: posToArea(pos) })} />
-                  <span className="range-end">{t`Large`}</span>
-                </div>
-                <small className="hint">{t`Motion counts only when an area this large changes. Raise it to ignore small animals and falling leaves. The live motion curve follows.`}</small>
-              </div>
-            </div>
+          <div className="detect-group">
             <SettingRow
               title={t`How long to wait after motion stops before ending the event`}
               desc={t`Motion during the wait counts toward the same event.`}
@@ -265,7 +261,7 @@ export function DetectSection({ camera, value, saved, onChange, onvif, active, o
                 />
               }
             />
-          </SettingsDisclosure>
+          </div>
         </div>
       </div>
       {objects && d.enabled ? (

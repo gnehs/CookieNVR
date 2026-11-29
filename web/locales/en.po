@@ -1479,10 +1479,6 @@ msgid "Change and save"
 msgstr "Change and save"
 
 #: web/pages/settings-cameras/DetectSection.tsx
-msgid "Change area {area}"
-msgstr "Change area {area}"
-
-#: web/pages/settings-cameras/DetectSection.tsx
 msgid "Change area larger than"
 msgstr "Change area larger than"
 
@@ -3469,10 +3465,6 @@ msgstr "More categories ({moreSelected} selected)"
 #: web/detect/object-model.ts
 msgid "More checks per second confirm what's in the picture sooner, but use more computer resources. The recommended value is fine for most setups."
 msgstr "More checks per second confirm what's in the picture sooner, but use more computer resources. The recommended value is fine for most setups."
-
-#: web/pages/settings-cameras/DetectSection.tsx
-msgid "More options"
-msgstr "More options"
 
 #: web/pages/settings-cameras/form-model.ts
 msgid "Most setups need no changes"
@@ -6296,10 +6288,6 @@ msgstr "Wait before ending the event"
 #: web/pages/settings-cameras/HomekitSection.tsx
 msgid "Waiting to be added in the Home app"
 msgstr "Waiting to be added in the Home app"
-
-#: web/pages/settings-cameras/DetectSection.tsx
-msgid "Waits {cooldown} sec before ending"
-msgstr "Waits {cooldown} sec before ending"
 
 #: web/pages/settings-cameras/HomekitSection.tsx
 msgid "Watch this camera in the Home app on iPhone, iPad, or Mac, and get notified when there is motion."
