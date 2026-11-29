@@ -31,6 +31,7 @@ import { Route as AuthedShellSettingsUsersRouteImport } from './routes/_authed/_
 import { Route as AuthedShellSettingsCamerasIndexRouteImport } from './routes/_authed/_shell/settings/cameras/index'
 import { Route as AuthedShellSettingsCamerasNewRouteImport } from './routes/_authed/_shell/settings/cameras/new'
 import { Route as AuthedShellSettingsCamerasIdIndexRouteImport } from './routes/_authed/_shell/settings/cameras/$id/index'
+import { Route as AuthedShellSettingsCamerasIdDetectRouteImport } from './routes/_authed/_shell/settings/cameras/$id/detect'
 import { Route as AuthedShellSettingsCamerasIdStatesSensorIdRouteImport } from './routes/_authed/_shell/settings/cameras/$id/states/$sensorId'
 import { Route as AuthedShellSettingsCamerasIdStatesNewRouteImport } from './routes/_authed/_shell/settings/cameras/$id/states/new'
 
@@ -151,6 +152,12 @@ const AuthedShellSettingsCamerasIdIndexRoute =
     path: '/cameras/$id/',
     getParentRoute: () => AuthedShellSettingsRouteRoute,
   } as any)
+const AuthedShellSettingsCamerasIdDetectRoute =
+  AuthedShellSettingsCamerasIdDetectRouteImport.update({
+    id: '/cameras/$id/detect',
+    path: '/cameras/$id/detect',
+    getParentRoute: () => AuthedShellSettingsRouteRoute,
+  } as any)
 const AuthedShellSettingsCamerasIdStatesSensorIdRoute =
   AuthedShellSettingsCamerasIdStatesSensorIdRouteImport.update({
     id: '/cameras/$id/states/$sensorId',
@@ -184,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/cameras/': typeof AuthedShellCamerasIndexRoute
   '/settings/cameras/new': typeof AuthedShellSettingsCamerasNewRoute
   '/settings/cameras/': typeof AuthedShellSettingsCamerasIndexRoute
+  '/settings/cameras/$id/detect': typeof AuthedShellSettingsCamerasIdDetectRoute
   '/settings/cameras/$id/': typeof AuthedShellSettingsCamerasIdIndexRoute
   '/settings/cameras/$id/states/$sensorId': typeof AuthedShellSettingsCamerasIdStatesSensorIdRoute
   '/settings/cameras/$id/states/new': typeof AuthedShellSettingsCamerasIdStatesNewRoute
@@ -208,6 +216,7 @@ export interface FileRoutesByTo {
   '/cameras': typeof AuthedShellCamerasIndexRoute
   '/settings/cameras/new': typeof AuthedShellSettingsCamerasNewRoute
   '/settings/cameras': typeof AuthedShellSettingsCamerasIndexRoute
+  '/settings/cameras/$id/detect': typeof AuthedShellSettingsCamerasIdDetectRoute
   '/settings/cameras/$id': typeof AuthedShellSettingsCamerasIdIndexRoute
   '/settings/cameras/$id/states/$sensorId': typeof AuthedShellSettingsCamerasIdStatesSensorIdRoute
   '/settings/cameras/$id/states/new': typeof AuthedShellSettingsCamerasIdStatesNewRoute
@@ -235,6 +244,7 @@ export interface FileRoutesById {
   '/_authed/_shell/cameras/': typeof AuthedShellCamerasIndexRoute
   '/_authed/_shell/settings/cameras/new': typeof AuthedShellSettingsCamerasNewRoute
   '/_authed/_shell/settings/cameras/': typeof AuthedShellSettingsCamerasIndexRoute
+  '/_authed/_shell/settings/cameras/$id/detect': typeof AuthedShellSettingsCamerasIdDetectRoute
   '/_authed/_shell/settings/cameras/$id/': typeof AuthedShellSettingsCamerasIdIndexRoute
   '/_authed/_shell/settings/cameras/$id/states/$sensorId': typeof AuthedShellSettingsCamerasIdStatesSensorIdRoute
   '/_authed/_shell/settings/cameras/$id/states/new': typeof AuthedShellSettingsCamerasIdStatesNewRoute
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/cameras/'
     | '/settings/cameras/new'
     | '/settings/cameras/'
+    | '/settings/cameras/$id/detect'
     | '/settings/cameras/$id/'
     | '/settings/cameras/$id/states/$sensorId'
     | '/settings/cameras/$id/states/new'
@@ -285,6 +296,7 @@ export interface FileRouteTypes {
     | '/cameras'
     | '/settings/cameras/new'
     | '/settings/cameras'
+    | '/settings/cameras/$id/detect'
     | '/settings/cameras/$id'
     | '/settings/cameras/$id/states/$sensorId'
     | '/settings/cameras/$id/states/new'
@@ -311,6 +323,7 @@ export interface FileRouteTypes {
     | '/_authed/_shell/cameras/'
     | '/_authed/_shell/settings/cameras/new'
     | '/_authed/_shell/settings/cameras/'
+    | '/_authed/_shell/settings/cameras/$id/detect'
     | '/_authed/_shell/settings/cameras/$id/'
     | '/_authed/_shell/settings/cameras/$id/states/$sensorId'
     | '/_authed/_shell/settings/cameras/$id/states/new'
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedShellSettingsCamerasIdIndexRouteImport
       parentRoute: typeof AuthedShellSettingsRouteRoute
     }
+    '/_authed/_shell/settings/cameras/$id/detect': {
+      id: '/_authed/_shell/settings/cameras/$id/detect'
+      path: '/cameras/$id/detect'
+      fullPath: '/settings/cameras/$id/detect'
+      preLoaderRoute: typeof AuthedShellSettingsCamerasIdDetectRouteImport
+      parentRoute: typeof AuthedShellSettingsRouteRoute
+    }
     '/_authed/_shell/settings/cameras/$id/states/$sensorId': {
       id: '/_authed/_shell/settings/cameras/$id/states/$sensorId'
       path: '/cameras/$id/states/$sensorId'
@@ -504,6 +524,7 @@ interface AuthedShellSettingsRouteRouteChildren {
   AuthedShellSettingsUsersRoute: typeof AuthedShellSettingsUsersRoute
   AuthedShellSettingsCamerasNewRoute: typeof AuthedShellSettingsCamerasNewRoute
   AuthedShellSettingsCamerasIndexRoute: typeof AuthedShellSettingsCamerasIndexRoute
+  AuthedShellSettingsCamerasIdDetectRoute: typeof AuthedShellSettingsCamerasIdDetectRoute
   AuthedShellSettingsCamerasIdIndexRoute: typeof AuthedShellSettingsCamerasIdIndexRoute
   AuthedShellSettingsCamerasIdStatesSensorIdRoute: typeof AuthedShellSettingsCamerasIdStatesSensorIdRoute
   AuthedShellSettingsCamerasIdStatesNewRoute: typeof AuthedShellSettingsCamerasIdStatesNewRoute
@@ -518,6 +539,8 @@ const AuthedShellSettingsRouteRouteChildren: AuthedShellSettingsRouteRouteChildr
     AuthedShellSettingsUsersRoute: AuthedShellSettingsUsersRoute,
     AuthedShellSettingsCamerasNewRoute: AuthedShellSettingsCamerasNewRoute,
     AuthedShellSettingsCamerasIndexRoute: AuthedShellSettingsCamerasIndexRoute,
+    AuthedShellSettingsCamerasIdDetectRoute:
+      AuthedShellSettingsCamerasIdDetectRoute,
     AuthedShellSettingsCamerasIdIndexRoute:
       AuthedShellSettingsCamerasIdIndexRoute,
     AuthedShellSettingsCamerasIdStatesSensorIdRoute:

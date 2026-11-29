@@ -2,7 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useReducer, useRef, useState, type ReactNode } from "react";
 import type { CameraDto } from "../../../src/api-types.ts";
 import { api } from "../../api.ts";
@@ -19,7 +19,6 @@ import type { IconName } from "../../ui/icons.ts";
 import { toast } from "../../ui/toast.tsx";
 import { useRetained } from "../../ui/use-retained.ts";
 import { SettingsSubpage } from "../settings/SettingsLayout.tsx";
-import { DetectSection } from "./DetectSection.tsx";
 import { BasicFields, ConnFields, RecFields, useFocusError, type FieldKit } from "./fields.tsx";
 import { basicSummary, connKey, connSummary, DEFAULT_PTZ, detectSummary, draftOf, editReducer, planSave, probeFailure, recSummary, sectionChanged, type Draft, type SectionEdit, type SectionKey } from "./form-model.ts";
 import { HomekitSection, homekitQuery, homekitSummary } from "./HomekitSection.tsx";
@@ -50,13 +49,14 @@ const ICON: Record<SectionKey | InfoKey, IconName> = {
   homekit: "home",
 };
 
-/** 桌面上要放得下畫面預覽與遮罩編輯的區塊；手機上這些是全高的面板 */
-const WIDE = new Set<SectionKey | InfoKey>(["detect"]);
+/** 用對話框改的表單區塊；偵測的內容多，自己一頁（DetectPage） */
+type DialogKey = Exclude<SectionKey, "detect">;
 
-function SectionRow({ k, summary, onOpen }: { k: SectionKey | InfoKey; summary: string; onOpen: () => void }) {
+/** 一列區塊：有 onOpen 的打開對話框，沒有的是連到偵測頁 */
+function SectionRow({ k, summary, cameraId, onOpen }: { k: SectionKey | InfoKey; summary: string; cameraId: string; onOpen: (() => void) | null }) {
   const { i18n } = useLingui();
-  return (
-    <button type="button" className="row-item sec-row" onClick={onOpen} aria-haspopup="dialog">
+  const body = (
+    <>
       <span className="row-ico">
         <Icon name={ICON[k]} size={18} />
       </span>
@@ -65,12 +65,21 @@ function SectionRow({ k, summary, onOpen }: { k: SectionKey | InfoKey; summary: 
         <small className="truncate">{summary}</small>
       </span>
       <Icon name="chevron" size={16} />
+    </>
+  );
+  return onOpen ? (
+    <button type="button" className="row-item sec-row" onClick={onOpen} aria-haspopup="dialog">
+      {body}
     </button>
+  ) : (
+    <Link className="row-item sec-row" to="/settings/cameras/$id/detect" params={{ id: cameraId }}>
+      {body}
+    </Link>
   );
 }
 
 /** 一個表單區塊的內容；改動只進 edit.draft，按「儲存」才送出 */
-function SectionFields({ edit, camera, set, objects }: { edit: SectionEdit; camera: CameraDto; set: (patch: Partial<Draft>) => void; objects: boolean }) {
+function SectionFields({ edit, camera, set }: { edit: SectionEdit; camera: CameraDto; set: (patch: Partial<Draft>) => void }) {
   const kit: FieldKit = { draft: edit.draft, set, error: edit.error };
   const d = edit.draft;
   switch (edit.key) {
@@ -80,8 +89,6 @@ function SectionFields({ edit, camera, set, objects }: { edit: SectionEdit; came
       return <ConnFields kit={kit} existing={camera} />;
     case "rec":
       return <RecFields kit={kit} />;
-    case "detect":
-      return d.detect ? <DetectSection camera={camera} value={d.detect} saved={edit.start.detect!} onChange={(patch) => set({ detect: { ...d.detect!, ...patch } })} onvif={d.type === "tapo" || d.onvifOn} active={edit.open} objects={objects} /> : null;
     case "ptz":
       return (
         <div className="set-block">
@@ -123,7 +130,7 @@ export function CameraEditPage({ camera }: { camera: CameraDto }) {
     homekit: homekitSummary(homekit),
   };
   const rows: (SectionKey | InfoKey)[] = ["basic", "conn", "rec", "detect", "states", ...(ptzSupported ? (["ptz"] as const) : []), "homekit"];
-  const open = (k: SectionKey | InfoKey) => (k === "states" || k === "homekit" ? setInfo(k) : dispatch({ type: "open", key: k, from: current }));
+  const open = (k: DialogKey | InfoKey) => (k === "states" || k === "homekit" ? setInfo(k) : dispatch({ type: "open", key: k, from: current }));
 
   const save = async () => {
     if (!edit) return;
@@ -173,7 +180,7 @@ export function CameraEditPage({ camera }: { camera: CameraDto }) {
     <SettingsSubpage title={t`Edit "${cameraName}"`} back="/settings/cameras">
       <div className="card row-list sec-list">
         {rows.map((k) => (
-          <SectionRow key={k} k={k} summary={summary[k]} onOpen={() => open(k)} />
+          <SectionRow key={k} k={k} summary={summary[k]} cameraId={camera.id} onOpen={k === "detect" ? null : () => open(k)} />
         ))}
       </div>
       <section className="danger-zone">
@@ -187,7 +194,7 @@ export function CameraEditPage({ camera }: { camera: CameraDto }) {
         </button>
       </section>
 
-      <Dialog open={edit?.open ?? false} onOpenChange={(o) => !o && dispatch({ type: "close" })} title={edit ? i18n._(TITLE[edit.key]) : ""} guard={busy ? "busy" : dirty ? "dirty" : false} wide={edit ? WIDE.has(edit.key) : false} footer={footer}>
+      <Dialog open={edit?.open ?? false} onOpenChange={(o) => !o && dispatch({ type: "close" })} title={edit ? i18n._(TITLE[edit.key]) : ""} guard={busy ? "busy" : dirty ? "dirty" : false} footer={footer}>
         <form
           className="dlg-fields"
           noValidate
@@ -197,7 +204,7 @@ export function CameraEditPage({ camera }: { camera: CameraDto }) {
             if (!busy && dirty) void save();
           }}
         >
-          {edit ? <SectionFields edit={edit} camera={camera} set={(patch) => dispatch({ type: "patch", patch })} objects={objectsOn} /> : null}
+          {edit ? <SectionFields edit={edit} camera={camera} set={(patch) => dispatch({ type: "patch", patch })} /> : null}
         </form>
       </Dialog>
       <Dialog open={info !== null} onOpenChange={(o) => !o && setInfo(null)} title={shownInfo ? i18n._(TITLE[shownInfo]) : ""} footer={<DialogClose className="btn primary">{t`Done`}</DialogClose>} onClosed={clearShownInfo}>

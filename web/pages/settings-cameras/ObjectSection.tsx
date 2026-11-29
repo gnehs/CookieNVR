@@ -54,14 +54,14 @@ export function ObjectSection({ value, onChange, zones }: { value: ObjectFields;
   const moreTitle = moreSelected > 0 ? t`More categories (${moreSelected} selected)` : t`More categories`;
 
   return (
-    <div className="detect-group detect-titled obj-section">
+    <div className="detect-group obj-section">
       <SettingRow
-        title={t`Object detection`}
+        title={t`Mode`}
         desc={OBJECT_MODES.find((m) => m.value === mode)!.desc}
         wide
         control={
           <Segmented
-            label={t`Object detection`}
+            label={t`Mode`}
             options={OBJECT_MODES.map(({ value, label }) => ({ value, label }))}
             value={mode}
             onChange={(v) =>

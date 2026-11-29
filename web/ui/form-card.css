@@ -37,7 +37,6 @@ details.disclosure.fcard[open] > summary .fcard-chevron .icon { transform: rotat
   .set-row.wide .set-row-control > .segmented span { text-align: center; }
   .set-row.wide .set-row-control > .choice { width: 100%; }
 }
-.detect-extra:empty { display: none; }
 .set-row:not(.wide) .set-row-control > input[type="text"] { width: 120px; }
 
 /* 編輯頁的區塊清單：整列是按鈕，點了打開那個區塊的對話框 */

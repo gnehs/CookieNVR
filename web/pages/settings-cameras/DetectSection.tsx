@@ -12,7 +12,7 @@ import { modeOf } from "../../detect/object-model.ts";
 import { areaToPos, formatArea, posToArea, posToThreshold, sensitivityOf, thresholdToPos, type Sensitivity } from "../../detect/model.ts";
 import { Choice, Segmented, Switch } from "../../ui/controls.tsx";
 import { Icon } from "../../ui/Icon.tsx";
-import { SettingRow } from "../../ui/SettingRow.tsx";
+import { SettingRow, SettingsGroup } from "../../ui/SettingRow.tsx";
 import { Range } from "./bits.tsx";
 import { ObjectSection } from "./ObjectSection.tsx";
 import { ScoreMeter } from "./ScoreMeter.tsx";
@@ -120,10 +120,10 @@ function MaskPreview({ camera, masks, onMasks, live, copy, children }: { camera:
 }
 
 /**
- * 攝影機設定裡的「偵測」對話框內容。active 是對話框有沒有打開：關起來時停掉快照與畫面變化曲線（各佔一條連線）。
- * onvif 是表單上這台目前有沒有 ONVIF（Tapo 一定有；通用 RTSP 要開「使用 ONVIF」）。
+ * 偵測頁的內容，分成幾張卡片。寬螢幕時畫面預覽固定在左邊，調右邊的靈敏度看得到即時曲線。
+ * onvif 是這台目前有沒有 ONVIF（Tapo 一定有；通用 RTSP 要開「使用 ONVIF」）。
  */
-export function DetectSection({ camera, value, saved, onChange, onvif, active, objects }: { camera: CameraDto; value: DetectConfig; saved: DetectConfig; onChange: (patch: Partial<DetectConfig>) => void; onvif: boolean; active: boolean; objects: boolean }) {
+export function DetectSection({ camera, value, saved, onChange, onvif, objects }: { camera: CameraDto; value: DetectConfig; saved: DetectConfig; onChange: (patch: Partial<DetectConfig>) => void; onvif: boolean; objects: boolean }) {
   const { t } = useLingui();
   const [sens, setSens] = useState<Sensitivity>(() => sensitivityOf(value.threshold));
   /** 套用建議後加一：滑桿自己記著位置，要換 key 才會重新從表單的值開始 */
@@ -132,14 +132,14 @@ export function DetectSection({ camera, value, saved, onChange, onvif, active, o
   const live = camera.config.enabled;
   const d = value;
   const pixel = d.enabled && d.source !== "onvif";
-  const wantLive = live && pixel && active;
+  const wantLive = live && pixel;
   const needOnvif = d.source !== "pixel" && !onvif;
   const area = formatArea(d.minArea);
   const areaText = t`${area} of the picture`;
 
   return (
     <>
-      <div className="detect-section set-rows">
+      <SettingsGroup>
         <SettingRow title={t`Detect motion`} desc={t`Creates an event whenever something moves, so you can find it quickly on the Events page.`} toggle control={(a) => <Switch {...a} checked={d.enabled} onChange={(v) => onChange({ enabled: v })} />} />
         <div className="set-rows" hidden={!d.enabled}>
           <SettingRow
@@ -158,122 +158,130 @@ export function DetectSection({ camera, value, saved, onChange, onvif, active, o
               </span>
             </p>
           </div>
-          <div className="set-block" hidden={!pixel}>
-            {live ? (
-              <MaskPreview camera={camera} masks={d.masks} onMasks={(masks) => onChange({ masks })} live={wantLive}>
-                <div className="detect-meter-slot">{wantLive ? <ScoreMeter cameraId={camera.id} minArea={d.minArea} threshold={d.threshold} thresholdPending={d.threshold !== saved.threshold} masksPending={!sameMasks(d.masks, saved.masks)} /> : null}</div>
-              </MaskPreview>
-            ) : (
-              <div className="detect-preview-ph">
-                <span className="cam-ph">
-                  <Icon name="power" size={22} />
-                </span>
-                <p>{t`This camera is disabled. Enable it and save to see the picture here and draw areas that shouldn't be detected.`}</p>
-              </div>
-            )}
-          </div>
-          {/* 一個區塊一件事，區塊之間才有分隔線：靈敏度與它的滑桿、建議放在一起 */}
-          <div className="detect-group detect-titled" hidden={!pixel}>
-            <SettingRow
-              title={t`Sensitivity`}
-              desc={sensitivityHint(sens)}
-              wide
-              control={
-                <Segmented
-                  label={t`Sensitivity`}
-                  options={sensitivities()}
-                  value={sens}
-                  onChange={(v) => {
-                    setSens(v);
-                    if (v !== "custom") onChange({ threshold: SENSITIVITY_PRESETS[v] });
-                  }}
-                />
-              }
-            />
-            <div className="set-block" hidden={sens !== "custom"}>
-              <div className="range-field">
-                <div className="range-label">
-                  <span>{t`Custom`}</span>
-                  <span className="range-value">{sensitivityWord(d.threshold)}</span>
-                </div>
-                <div className="range-row">
-                  <span className="range-end">{t`Conservative`}</span>
-                  <Range key={rev} aria-label={t`Custom sensitivity`} aria-valuetext={sensitivityWord(d.threshold)} initial={thresholdToPos(d.threshold)} onInput={(pos) => onChange({ threshold: posToThreshold(pos) })} />
-                  <span className="range-end">{t`Sensitive`}</span>
-                </div>
-              </div>
-            </div>
-            <div className="set-block">
-              <div className="range-field">
-                <div className="range-label">
-                  <span id={areaId}>{t`Change area larger than`}</span>
-                  <span className="range-value num">{areaText}</span>
-                </div>
-                <div className="range-row">
-                  <span className="range-end">{t`Small`}</span>
-                  <Range key={rev} aria-labelledby={areaId} aria-valuetext={areaText} initial={areaToPos(d.minArea)} onInput={(pos) => onChange({ minArea: posToArea(pos) })} />
-                  <span className="range-end">{t`Large`}</span>
-                </div>
-                <small className="hint">{t`Motion counts only when an area this large changes. Raise it to ignore small animals and falling leaves. The live motion curve follows.`}</small>
-              </div>
-            </div>
-            <SensitivitySuggestion
-              cameraId={camera.id}
-              saved={saved}
-              value={d}
-              objectsOn={objects}
-              active={active && live}
-              // 剛好是預設檔就用按鈕上的名字，套用後看到的和建議寫的一致
-              word={(threshold) => (sensitivityOf(threshold) === "custom" ? sensitivityWord(threshold) : sensitivities().find((s) => s.value === sensitivityOf(threshold))!.label)}
-              onApply={(change) => {
-                onChange(change);
-                setSens(sensitivityOf(change.threshold));
-                setRev((r) => r + 1);
-              }}
-            />
-          </div>
-          <div className="detect-group">
-            <SettingRow
-              title={t`How long to wait after motion stops before ending the event`}
-              desc={t`Motion during the wait counts toward the same event.`}
-              wide
-              control={
-                <Choice
-                  label={t`Wait before ending the event`}
-                  presets={[5, 10, 30].map((v) => ({ value: v, label: t`${v} sec` }))}
-                  initial={d.cooldownSec}
-                  unit={t`sec`}
-                  onChange={(v) => Number.isFinite(v) && onChange({ cooldownSec: Math.min(300, Math.max(1, Math.round(v))) })}
-                />
-              }
-            />
-            <SettingRow
-              title={t`Longest event`}
-              desc={t`Motion that lasts longer is split into a new event, which notifies again. Shorter events give shorter clips to send.`}
-              wide
-              control={
-                <Choice
-                  label={t`Longest event`}
-                  presets={[2, 5, 10, 30].map((v) => ({ value: v, label: t`${v} min` }))}
-                  initial={d.maxEventSec / 60}
-                  unit={t`min`}
-                  onChange={(v) => Number.isFinite(v) && onChange({ maxEventSec: Math.min(LIMITS.maxEventSec.max, Math.max(LIMITS.maxEventSec.min, Math.round(v * 60))) })}
-                />
-              }
-            />
-          </div>
         </div>
-      </div>
-      {objects && d.enabled ? (
-        // 物件辨識緊接在動作偵測之後、同一個對話框裡
-        <div className="detect-extra" data-slot="object-detection">
-          <ObjectSection
-            value={d}
-            onChange={onChange}
-            zones={
-              live ? <MaskPreview camera={camera} masks={d.objectMasks} onMasks={(objectMasks) => onChange({ objectMasks })} live={active && modeOf(d.objectMode) !== "off"} copy={objectMaskCopy()} /> : null
-            }
-          />
+      </SettingsGroup>
+      {d.enabled ? (
+        <div className={`detect-cols${pixel ? " has-preview" : ""}`}>
+          {pixel ? (
+            <div className="detect-side">
+              <SettingsGroup title={t`Picture and excluded areas`}>
+                <div className="set-block">
+                  {live ? (
+                    <MaskPreview camera={camera} masks={d.masks} onMasks={(masks) => onChange({ masks })} live={wantLive}>
+                      <div className="detect-meter-slot">{wantLive ? <ScoreMeter cameraId={camera.id} minArea={d.minArea} threshold={d.threshold} thresholdPending={d.threshold !== saved.threshold} masksPending={!sameMasks(d.masks, saved.masks)} /> : null}</div>
+                    </MaskPreview>
+                  ) : (
+                    <div className="detect-preview-ph">
+                      <span className="cam-ph">
+                        <Icon name="power" size={22} />
+                      </span>
+                      <p>{t`This camera is disabled. Enable it and save to see the picture here and draw areas that shouldn't be detected.`}</p>
+                    </div>
+                  )}
+                </div>
+              </SettingsGroup>
+            </div>
+          ) : null}
+          <div className="detect-main">
+            {pixel ? (
+              <SettingsGroup title={t`Sensitivity`}>
+                <div className="detect-group">
+                  <div className="set-block">
+                    <p className="hint">{sensitivityHint(sens)}</p>
+                    <Segmented
+                      label={t`Sensitivity`}
+                      options={sensitivities()}
+                      value={sens}
+                      onChange={(v) => {
+                        setSens(v);
+                        if (v !== "custom") onChange({ threshold: SENSITIVITY_PRESETS[v] });
+                      }}
+                    />
+                  </div>
+                  <div className="set-block" hidden={sens !== "custom"}>
+                    <div className="range-field">
+                      <div className="range-label">
+                        <span>{t`Custom`}</span>
+                        <span className="range-value">{sensitivityWord(d.threshold)}</span>
+                      </div>
+                      <div className="range-row">
+                        <span className="range-end">{t`Conservative`}</span>
+                        <Range key={rev} aria-label={t`Custom sensitivity`} aria-valuetext={sensitivityWord(d.threshold)} initial={thresholdToPos(d.threshold)} onInput={(pos) => onChange({ threshold: posToThreshold(pos) })} />
+                        <span className="range-end">{t`Sensitive`}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="set-block">
+                    <div className="range-field">
+                      <div className="range-label">
+                        <span id={areaId}>{t`Change area larger than`}</span>
+                        <span className="range-value num">{areaText}</span>
+                      </div>
+                      <div className="range-row">
+                        <span className="range-end">{t`Small`}</span>
+                        <Range key={rev} aria-labelledby={areaId} aria-valuetext={areaText} initial={areaToPos(d.minArea)} onInput={(pos) => onChange({ minArea: posToArea(pos) })} />
+                        <span className="range-end">{t`Large`}</span>
+                      </div>
+                      <small className="hint">{t`Motion counts only when an area this large changes. Raise it to ignore small animals and falling leaves. The live motion curve follows.`}</small>
+                    </div>
+                  </div>
+                  <SensitivitySuggestion
+                    cameraId={camera.id}
+                    saved={saved}
+                    value={d}
+                    objectsOn={objects}
+                    active={live}
+                    // 剛好是預設檔就用按鈕上的名字，套用後看到的和建議寫的一致
+                    word={(threshold) => (sensitivityOf(threshold) === "custom" ? sensitivityWord(threshold) : sensitivities().find((s) => s.value === sensitivityOf(threshold))!.label)}
+                    onApply={(change) => {
+                      onChange(change);
+                      setSens(sensitivityOf(change.threshold));
+                      setRev((r) => r + 1);
+                    }}
+                  />
+                </div>
+              </SettingsGroup>
+            ) : null}
+            <SettingsGroup title={t`Events`}>
+              <SettingRow
+                title={t`How long to wait after motion stops before ending the event`}
+                desc={t`Motion during the wait counts toward the same event.`}
+                wide
+                control={
+                  <Choice
+                    label={t`Wait before ending the event`}
+                    presets={[5, 10, 30].map((v) => ({ value: v, label: t`${v} sec` }))}
+                    initial={d.cooldownSec}
+                    unit={t`sec`}
+                    onChange={(v) => Number.isFinite(v) && onChange({ cooldownSec: Math.min(300, Math.max(1, Math.round(v))) })}
+                  />
+                }
+              />
+              <SettingRow
+                title={t`Longest event`}
+                desc={t`Motion that lasts longer is split into a new event, which notifies again. Shorter events give shorter clips to send.`}
+                wide
+                control={
+                  <Choice
+                    label={t`Longest event`}
+                    presets={[2, 5, 10, 30].map((v) => ({ value: v, label: t`${v} min` }))}
+                    initial={d.maxEventSec / 60}
+                    unit={t`min`}
+                    onChange={(v) => Number.isFinite(v) && onChange({ maxEventSec: Math.min(LIMITS.maxEventSec.max, Math.max(LIMITS.maxEventSec.min, Math.round(v * 60))) })}
+                  />
+                }
+              />
+            </SettingsGroup>
+            {objects ? (
+              <SettingsGroup title={t`Object detection`}>
+                <ObjectSection
+                  value={d}
+                  onChange={onChange}
+                  zones={live ? <MaskPreview camera={camera} masks={d.objectMasks} onMasks={(objectMasks) => onChange({ objectMasks })} live={modeOf(d.objectMode) !== "off"} copy={objectMaskCopy()} /> : null}
+                />
+              </SettingsGroup>
+            ) : null}
+          </div>
         </div>
       ) : null}
     </>

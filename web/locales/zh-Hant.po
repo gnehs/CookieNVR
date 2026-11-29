@@ -1047,6 +1047,7 @@ msgstr "回到攝影機設定"
 
 #: web/pages/camera/CameraPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/NewSensorPage.tsx
 msgid "Back to cameras"
 msgstr "回到攝影機列表"
@@ -1251,6 +1252,7 @@ msgstr "相機 IP 位址"
 
 #: web/pages/camera/CameraPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/NewSensorPage.tsx
 #: web/server-messages/camera.ts
 #: web/server-messages/requests.ts
@@ -2080,6 +2082,7 @@ msgid "detecting once every {seconds} seconds"
 msgstr "每 {seconds} 秒辨識 1 次"
 
 #: web/pages/settings-cameras/CameraEditPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Detection"
 msgstr "偵測"
 
@@ -2094,6 +2097,10 @@ msgstr "辨識區域"
 #: web/states/CropEditor.tsx
 msgid "Detection area. Move it with the arrow keys; hold Shift to move further."
 msgstr "辨識區域。用方向鍵移動，按住 Shift 一次移動多一點"
+
+#: web/pages/settings-cameras/DetectPage.tsx
+msgid "Detection for \"{name}\""
+msgstr "「{name}」的偵測"
 
 #: web/server-messages/states.ts
 msgid "Detection interval must be an integer from {min} to {max}"
@@ -2191,6 +2198,7 @@ msgstr "已停用"
 msgid "Disabled \"{name}\""
 msgstr "已停用「{name}」"
 
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/ui/Dialog.tsx
 msgid "Discard changes"
 msgstr "放棄變更"
@@ -2416,6 +2424,7 @@ msgstr "找不到這筆事件"
 #: web/app/Shell.tsx
 #: web/pages/camera/Playback.tsx
 #: web/pages/events/EventsPage.tsx
+#: web/pages/settings-cameras/DetectSection.tsx
 msgid "Events"
 msgstr "事件"
 
@@ -3075,6 +3084,7 @@ msgstr "iPhone 是在家裡的網路上找到攝影機的，所以 CookieNVR 的
 
 #: web/pages/camera/CameraPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/NewSensorPage.tsx
 #: web/pages/states/SensorPage.tsx
 msgid "It may have been deleted."
@@ -3203,10 +3213,12 @@ msgid "Last used {ago}"
 msgstr "上次使用 {ago}"
 
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Leave"
 msgstr "離開"
 
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Leave this page?"
 msgstr "要離開這一頁嗎？"
 
@@ -3425,6 +3437,10 @@ msgstr "分鐘"
 #: web/pages/storage/StoragePage.tsx
 msgid "Minimum free space"
 msgstr "最低剩餘空間"
+
+#: web/pages/settings-cameras/ObjectSection.tsx
+msgid "Mode"
+msgstr "辨識方式"
 
 #: web/pages/settings-system/ObjectsGroup.tsx
 msgid "Model"
@@ -3862,7 +3878,7 @@ msgstr "還沒訓練：標記每一類的畫面後按「訓練」"
 msgid "Nothing left that detection isn’t sure about"
 msgstr "辨識沒把握的都標完了"
 
-#: web/pages/settings-cameras/ObjectSection.tsx
+#: web/pages/settings-cameras/DetectSection.tsx
 #: web/pages/settings/SettingsLayout.tsx
 #: web/pages/status/explain.ts
 #: web/server-messages/detection.ts
@@ -4214,6 +4230,10 @@ msgstr "第 {n} 張，{label}"
 #: web/pages/states/LabelBoard.tsx
 msgid "Picture {n}, suggested “{guess}”"
 msgstr "第 {n} 張，預選「{guess}」"
+
+#: web/pages/settings-cameras/DetectSection.tsx
+msgid "Picture and excluded areas"
+msgstr "畫面與排除區域"
 
 #: web/pages/states/LabelBoard.tsx
 msgid "Picture categories"
@@ -4713,6 +4733,7 @@ msgstr "三明治"
 #: web/pages/camera/PtzPresets.tsx
 #: web/pages/settings-cameras/CameraEditPage.tsx
 #: web/pages/settings-cameras/CameraLayoutEditor.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/SensorPage.tsx
 msgid "Save"
 msgstr "儲存"
@@ -4727,6 +4748,7 @@ msgid "Save current position"
 msgstr "儲存目前位置"
 
 #: web/pages/settings-cameras/CameraEditPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/SensorPage.tsx
 msgid "Saved"
 msgstr "已儲存"
@@ -4737,6 +4759,7 @@ msgstr "已儲存「{name}」"
 
 #: web/pages/settings-cameras/CameraEditPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Saving…"
 msgstr "儲存中…"
 
@@ -6113,6 +6136,7 @@ msgid "Unsaved"
 msgstr "未儲存"
 
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Unsaved changes will be lost."
 msgstr "還沒儲存的變更會不見。"
 

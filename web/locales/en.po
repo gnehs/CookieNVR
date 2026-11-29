@@ -1047,6 +1047,7 @@ msgstr "Back to camera settings"
 
 #: web/pages/camera/CameraPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/NewSensorPage.tsx
 msgid "Back to cameras"
 msgstr "Back to cameras"
@@ -1251,6 +1252,7 @@ msgstr "Camera IP address"
 
 #: web/pages/camera/CameraPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/NewSensorPage.tsx
 #: web/server-messages/camera.ts
 #: web/server-messages/requests.ts
@@ -2080,6 +2082,7 @@ msgid "detecting once every {seconds} seconds"
 msgstr "detecting once every {seconds} seconds"
 
 #: web/pages/settings-cameras/CameraEditPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Detection"
 msgstr "Detection"
 
@@ -2094,6 +2097,10 @@ msgstr "Detection area"
 #: web/states/CropEditor.tsx
 msgid "Detection area. Move it with the arrow keys; hold Shift to move further."
 msgstr "Detection area. Move it with the arrow keys; hold Shift to move further."
+
+#: web/pages/settings-cameras/DetectPage.tsx
+msgid "Detection for \"{name}\""
+msgstr "Detection for \"{name}\""
 
 #: web/server-messages/states.ts
 msgid "Detection interval must be an integer from {min} to {max}"
@@ -2191,6 +2198,7 @@ msgstr "Disabled"
 msgid "Disabled \"{name}\""
 msgstr "Disabled \"{name}\""
 
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/ui/Dialog.tsx
 msgid "Discard changes"
 msgstr "Discard changes"
@@ -2416,6 +2424,7 @@ msgstr "Event not found"
 #: web/app/Shell.tsx
 #: web/pages/camera/Playback.tsx
 #: web/pages/events/EventsPage.tsx
+#: web/pages/settings-cameras/DetectSection.tsx
 msgid "Events"
 msgstr "Events"
 
@@ -3075,6 +3084,7 @@ msgstr "iPhone finds cameras on your home network, so the CookieNVR container ne
 
 #: web/pages/camera/CameraPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/NewSensorPage.tsx
 #: web/pages/states/SensorPage.tsx
 msgid "It may have been deleted."
@@ -3203,10 +3213,12 @@ msgid "Last used {ago}"
 msgstr "Last used {ago}"
 
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Leave"
 msgstr "Leave"
 
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Leave this page?"
 msgstr "Leave this page?"
 
@@ -3425,6 +3437,10 @@ msgstr "min"
 #: web/pages/storage/StoragePage.tsx
 msgid "Minimum free space"
 msgstr "Minimum free space"
+
+#: web/pages/settings-cameras/ObjectSection.tsx
+msgid "Mode"
+msgstr "Mode"
 
 #: web/pages/settings-system/ObjectsGroup.tsx
 msgid "Model"
@@ -3862,7 +3878,7 @@ msgstr "Not trained yet: label frames for every class, then press Train"
 msgid "Nothing left that detection isn’t sure about"
 msgstr "Nothing left that detection isn’t sure about"
 
-#: web/pages/settings-cameras/ObjectSection.tsx
+#: web/pages/settings-cameras/DetectSection.tsx
 #: web/pages/settings/SettingsLayout.tsx
 #: web/pages/status/explain.ts
 #: web/server-messages/detection.ts
@@ -4214,6 +4230,10 @@ msgstr "Picture {n}, {label}"
 #: web/pages/states/LabelBoard.tsx
 msgid "Picture {n}, suggested “{guess}”"
 msgstr "Picture {n}, suggested “{guess}”"
+
+#: web/pages/settings-cameras/DetectSection.tsx
+msgid "Picture and excluded areas"
+msgstr "Picture and excluded areas"
 
 #: web/pages/states/LabelBoard.tsx
 msgid "Picture categories"
@@ -4713,6 +4733,7 @@ msgstr "Sandwich"
 #: web/pages/camera/PtzPresets.tsx
 #: web/pages/settings-cameras/CameraEditPage.tsx
 #: web/pages/settings-cameras/CameraLayoutEditor.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/SensorPage.tsx
 msgid "Save"
 msgstr "Save"
@@ -4727,6 +4748,7 @@ msgid "Save current position"
 msgstr "Save current position"
 
 #: web/pages/settings-cameras/CameraEditPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/SensorPage.tsx
 msgid "Saved"
 msgstr "Saved"
@@ -4737,6 +4759,7 @@ msgstr "Saved “{name}”"
 
 #: web/pages/settings-cameras/CameraEditPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Saving…"
 msgstr "Saving…"
 
@@ -6113,6 +6136,7 @@ msgid "Unsaved"
 msgstr "Unsaved"
 
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Unsaved changes will be lost."
 msgstr "Unsaved changes will be lost."
 

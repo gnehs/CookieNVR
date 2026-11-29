@@ -70,23 +70,38 @@
 .ev-sentinel { height: 1px; }
 .ev-foot { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; min-height: 72px; padding: 16px 0 4px; color: var(--muted); font-size: 13.5px; }
 
-/* ---------- 攝影機設定：動作偵測 ---------- */
-/* 偵測對話框一欄到底：標題、說明、控制項上下排，左右邊界全部對齊 */
-:is(.detect-section, .detect-extra) .set-row.wide { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 10px; }
-:is(.detect-section, .detect-extra) .set-row-desc { max-width: none; }
-:is(.detect-section, .detect-extra) .set-row.wide .set-row-control { justify-content: stretch; }
-:is(.detect-section, .detect-extra) .set-row.wide .set-row-control > :is(.segmented, .choice) { width: 100%; }
-:is(.detect-section, .detect-extra) .set-row.wide .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; justify-self: stretch; }
-:is(.detect-section, .detect-extra) .set-row.wide .segmented span { text-align: center; padding-inline: 4px; white-space: normal; height: 100%; display: grid; place-content: center; }
-:is(.detect-section, .detect-extra) .range-field { max-width: none; }
+/* ---------- 攝影機設定：偵測頁 ---------- */
+.detect-page { container-type: inline-size; }
+/* 寬螢幕兩欄：左邊預覽跟著捲動停住，右邊是各組設定 */
+.detect-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 20px; }
+.detect-side, .detect-main { min-width: 0; }
+.detect-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; }
+.detect-main > .set-group { margin-top: 0; }
+@container (min-width: 820px) {
+  .detect-cols.has-preview { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+}
+@media (min-width: 761px) and (min-height: 720px) {
+  .detect-cols.has-preview > .detect-side { position: sticky; top: 16px; }
+}
+/* 每列標題、說明、控制項上下排，左右邊界全部對齊 */
+.detect-page .set-row.wide { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 10px; }
+.detect-page .set-row-desc { max-width: none; }
+.detect-page .set-row.wide .set-row-control { justify-content: stretch; }
+.detect-page .set-row.wide .set-row-control > :is(.segmented, .choice), .detect-page .detect-group > .set-block > .segmented { width: 100%; }
+.detect-page :is(.set-row.wide, .detect-group > .set-block) .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; justify-self: stretch; }
+.detect-page :is(.set-row.wide, .detect-group > .set-block) .segmented span { text-align: center; padding-inline: 4px; white-space: normal; height: 100%; display: grid; place-content: center; }
+.detect-page .detect-group > .set-block > .segmented { margin-top: 10px; }
+.detect-page .range-field { max-width: none; }
 .detect-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px 20px; }
 .detect-group > * { min-width: 0; }
 .detect-group > .set-row { padding: 0; min-height: 0; }
 .detect-group > .set-block { padding: 0; }
-/* 區塊標題比裡面的欄位名稱大一級 */
-.detect-titled > .set-row:first-child .set-row-title { font-size: 16px; font-weight: 650; }
-.detect-group[hidden], .detect-group > [hidden] { display: none; }
+.detect-group > [hidden] { display: none; }
 @container (max-width: 560px) { .detect-group { padding-inline: 16px; } }
+/* 手機上底部是導覽列，儲存列停在它上面 */
+@media (max-width: 760px) {
+  .detect-page .form-bar { position: sticky; bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
 .detect-preview { display: grid; gap: 12px; min-width: 0; }
 .detect-shot { border-radius: var(--r); overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
 .detect-preview-ph {
@@ -273,7 +288,6 @@ code.path { font-family: var(--mono); font-size: 12.5px; padding: 1px 6px; borde
 .obj-group .obj-row .sel-trigger { width: 100%; }
 .obj-bench-pickhead { margin-bottom: 0; }
 .obj-group .bench-progress .hint { font-size: 13px; }
-.detect-extra:has(> [hidden]) { display: none; }
 .ev-tag { box-shadow: inset 0 0 0 1px var(--border); }
 /* 手機上三個篩選並排：收掉圖示與箭頭，字才放得下 */
 @media (max-width: 760px) {

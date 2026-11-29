@@ -1047,6 +1047,7 @@ msgstr "カメラ設定に戻る"
 
 #: web/pages/camera/CameraPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/NewSensorPage.tsx
 msgid "Back to cameras"
 msgstr "カメラ一覧に戻る"
@@ -1251,6 +1252,7 @@ msgstr "カメラの IP アドレス"
 
 #: web/pages/camera/CameraPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/NewSensorPage.tsx
 #: web/server-messages/camera.ts
 #: web/server-messages/requests.ts
@@ -2080,6 +2082,7 @@ msgid "detecting once every {seconds} seconds"
 msgstr "{seconds}秒に1回検出"
 
 #: web/pages/settings-cameras/CameraEditPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Detection"
 msgstr "検知"
 
@@ -2094,6 +2097,10 @@ msgstr "判定範囲"
 #: web/states/CropEditor.tsx
 msgid "Detection area. Move it with the arrow keys; hold Shift to move further."
 msgstr "判定範囲。矢印キーで移動し、Shift を押しながらだと大きく動きます"
+
+#: web/pages/settings-cameras/DetectPage.tsx
+msgid "Detection for \"{name}\""
+msgstr "「{name}」の検知"
 
 #: web/server-messages/states.ts
 msgid "Detection interval must be an integer from {min} to {max}"
@@ -2191,6 +2198,7 @@ msgstr "無効"
 msgid "Disabled \"{name}\""
 msgstr "「{name}」を無効にしました"
 
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/ui/Dialog.tsx
 msgid "Discard changes"
 msgstr "変更を破棄"
@@ -2416,6 +2424,7 @@ msgstr "このイベントが見つかりません"
 #: web/app/Shell.tsx
 #: web/pages/camera/Playback.tsx
 #: web/pages/events/EventsPage.tsx
+#: web/pages/settings-cameras/DetectSection.tsx
 msgid "Events"
 msgstr "イベント"
 
@@ -3075,6 +3084,7 @@ msgstr "iPhoneは家庭内のネットワークでカメラを見つけるため
 
 #: web/pages/camera/CameraPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/NewSensorPage.tsx
 #: web/pages/states/SensorPage.tsx
 msgid "It may have been deleted."
@@ -3203,10 +3213,12 @@ msgid "Last used {ago}"
 msgstr "最終使用 {ago}"
 
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Leave"
 msgstr "離れる"
 
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Leave this page?"
 msgstr "このページを離れますか？"
 
@@ -3425,6 +3437,10 @@ msgstr "分"
 #: web/pages/storage/StoragePage.tsx
 msgid "Minimum free space"
 msgstr "最低空き容量"
+
+#: web/pages/settings-cameras/ObjectSection.tsx
+msgid "Mode"
+msgstr "認識の方法"
 
 #: web/pages/settings-system/ObjectsGroup.tsx
 msgid "Model"
@@ -3862,7 +3878,7 @@ msgstr "未学習: 各クラスの画像にラベルを付けて「学習」を�
 msgid "Nothing left that detection isn’t sure about"
 msgstr "判定に自信のないものはすべてラベル付けしました"
 
-#: web/pages/settings-cameras/ObjectSection.tsx
+#: web/pages/settings-cameras/DetectSection.tsx
 #: web/pages/settings/SettingsLayout.tsx
 #: web/pages/status/explain.ts
 #: web/server-messages/detection.ts
@@ -4214,6 +4230,10 @@ msgstr "{n}枚目、{label}"
 #: web/pages/states/LabelBoard.tsx
 msgid "Picture {n}, suggested “{guess}”"
 msgstr "{n}枚目、候補は「{guess}」"
+
+#: web/pages/settings-cameras/DetectSection.tsx
+msgid "Picture and excluded areas"
+msgstr "映像と除外エリア"
 
 #: web/pages/states/LabelBoard.tsx
 msgid "Picture categories"
@@ -4713,6 +4733,7 @@ msgstr "サンドイッチ"
 #: web/pages/camera/PtzPresets.tsx
 #: web/pages/settings-cameras/CameraEditPage.tsx
 #: web/pages/settings-cameras/CameraLayoutEditor.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/SensorPage.tsx
 msgid "Save"
 msgstr "保存"
@@ -4727,6 +4748,7 @@ msgid "Save current position"
 msgstr "現在位置を保存"
 
 #: web/pages/settings-cameras/CameraEditPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 #: web/pages/states/SensorPage.tsx
 msgid "Saved"
 msgstr "保存しました"
@@ -4737,6 +4759,7 @@ msgstr "「{name}」を保存しました"
 
 #: web/pages/settings-cameras/CameraEditPage.tsx
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Saving…"
 msgstr "保存中…"
 
@@ -6113,6 +6136,7 @@ msgid "Unsaved"
 msgstr "未保存"
 
 #: web/pages/settings-cameras/CameraFormPage.tsx
+#: web/pages/settings-cameras/DetectPage.tsx
 msgid "Unsaved changes will be lost."
 msgstr "保存していない変更は失われます。"
 
