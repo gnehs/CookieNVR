@@ -970,9 +970,17 @@ msgstr "Apple Home"
 msgid "Apple Home (experimental)"
 msgstr "Apple Home (experimental)"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Applied. Save to keep it."
+msgstr "Applied. Save to keep it."
+
 #: web/pages/account/Appearance.tsx
 msgid "Applies to this browser only"
 msgstr "Applies to this browser only"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Apply"
+msgstr "Apply"
 
 #: web/pages/settings-system/ConnectedApps.tsx
 msgid "Apps connected with this key lose access immediately."
@@ -1478,6 +1486,10 @@ msgstr "Change area {area}"
 msgid "Change area larger than"
 msgstr "Change area larger than"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Change area larger than {area} of the picture"
+msgstr "Change area larger than {area} of the picture"
+
 #: web/pages/account/PasswordPanel.tsx
 msgid "Change password"
 msgstr "Change password"
@@ -1638,6 +1650,10 @@ msgstr "Code {spelledCode}"
 #: web/app/Shell.tsx
 msgid "Collapse sidebar"
 msgstr "Collapse sidebar"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Collecting data to suggest a sensitivity. It needs at least {need} motions where an object was recognized and {need} where nothing was. So far: {objects} and {empty}."
+msgstr "Collecting data to suggest a sensitivity. It needs at least {need} motions where an object was recognized and {need} where nothing was. So far: {objects} and {empty}."
 
 #: web/pages/account/Appearance.tsx
 msgid "Color mode"
@@ -2951,6 +2967,10 @@ msgstr "If something goes wrong, copy the diagnostics and paste them to an AI or
 msgid "If the camera is mounted upside down or flipped in its app, up and down are usually reversed too."
 msgstr "If the camera is mounted upside down or flipped in its app, up and down are usually reversed too."
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "If those events still bother you, for example a bug right in front of the lens, set object detection below to \"Filter\": events are then created only when something you watch for is recognized. Anything recognition misses gets no event, though 24-hour recording keeps it."
+msgstr "If those events still bother you, for example a bug right in front of the lens, set object detection below to \"Filter\": events are then created only when something you watch for is recognized. Anything recognition misses gets no event, though 24-hour recording keeps it."
+
 #: web/pages/link/LinkPage.tsx
 msgid "If you allow it, {app} will act as {username} and can:"
 msgstr "If you allow it, {app} will act as {username} and can:"
@@ -3020,6 +3040,10 @@ msgstr "In progress"
 #: web/pages/status/explain.ts
 msgid "In the last 10 minutes recording was interrupted and recovered on its own many times. A common cause is an unstable network signal."
 msgstr "In the last 10 minutes recording was interrupted and recovered on its own many times. A common cause is an unstable network signal."
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "In the last 14 days this would have skipped {skipped} of the {empty} motions where nothing was recognized. All {objects} motions where an object was recognized would still be detected."
+msgstr "In the last 14 days this would have skipped {skipped} of the {empty} motions where nothing was recognized. All {objects} motions where an object was recognized would still be detected."
 
 #: web/pages/settings-system/BenchmarkSection.tsx
 msgid "In use"
@@ -3492,6 +3516,10 @@ msgstr "Motion during the wait counts toward the same event."
 msgid "Motion that lasts longer is split into a new event, which notifies again. Shorter events give shorter clips to send."
 msgstr "Motion that lasts longer is split into a new event, which notifies again. Shorter events give shorter clips to send."
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Motions it would have skipped. Check that nobody is in them."
+msgstr "Motions it would have skipped. Check that nobody is in them."
+
 #: web/detect/label-names.ts
 msgctxt "object category"
 msgid "Motorcycle"
@@ -3674,6 +3702,10 @@ msgstr "No categories are checked, so this camera won't record any events."
 #: web/detect/object-model.ts
 msgid "No categories selected, no events recorded"
 msgstr "No categories selected, no events recorded"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "No change to suggest. In the last 14 days, no less sensitive setting could skip enough of the motion where nothing was recognized while keeping all the motion with objects."
+msgstr "No change to suggest. In the last 14 days, no less sensitive setting could skip enough of the motion where nothing was recognized while keeping all the motion with objects."
 
 #: web/pages/states/SensorPage.tsx
 msgid "No changes yet. State changes will be logged here."
@@ -4759,6 +4791,7 @@ msgid "Sensitivity"
 msgstr "Sensitivity"
 
 #: web/pages/settings-cameras/form-model.ts
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
 msgid "Sensitivity: {level}"
 msgstr "Sensitivity: {level}"
 
@@ -5085,6 +5118,10 @@ msgstr "Stricter means fewer false detections, but it may take longer to settle 
 #: web/pages/settings-cameras/ObjectSection.tsx
 msgid "Strictness"
 msgstr "Strictness"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Suggested change"
+msgstr "Suggested change"
 
 #: web/detect/label-names.ts
 msgctxt "object category"
@@ -5765,6 +5802,10 @@ msgstr "This image has no Intel graphics inference components (only the amd64 im
 msgid "This image has no Nvidia inference components. Use the latest-nvidia image"
 msgstr "This image has no Nvidia inference components. Use the latest-nvidia image"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "This is only a suggestion. It relies on object recognition, which can miss things, so a real motion could be skipped too."
+msgstr "This is only a suggestion. It relies on object recognition, which can miss things, so a real motion could be skipped too."
+
 #: web/server-messages/states.ts
 msgid "This isn't a zip file"
 msgstr "This isn't a zip file"
@@ -5995,6 +6036,10 @@ msgstr "Turn on in camera settings"
 #: web/pages/settings-system/ObjectsEmpty.tsx
 msgid "Turn on object detection"
 msgstr "Turn on object detection"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Turn on object recognition for this camera and CookieNVR can suggest a sensitivity, based on which motions turn out to contain something."
+msgstr "Turn on object recognition for this camera and CookieNVR can suggest a sensitivity, based on which motions turn out to contain something."
 
 #: web/pages/link/LinkPage.tsx
 msgid "Turn recording and detection on or off, and change every setting (the same as your admin account)"

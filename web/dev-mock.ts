@@ -5,7 +5,7 @@ const DEMO_USER = { username: "viewer", password: "viewer1234" };
 import { mkdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { BenchmarkDto, CreatedTokenDto, InfoDto, MeDto, PtzMoveResultDto, PtzPresetSavedDto, PtzPresetsDto, PurgeDto, MetricsDto, SessionDto, SettingsDto, TokenDto, VideoDevicesDto, BenchmarkResultDto, CameraDto, CameraGroupDto, HomekitDto, EventDto, GpuDto, InferenceDeviceDto, ObjectLabelsDto, ObjectModelDto, ObjectsDto, ObjectsStatusDto, ExportDto, MotionSampleDto, OnvifProbeDto, ProbeResult, PtzDto, PtzPresetDto, SegmentDto, SystemDto, UserDto } from "../src/api-types.ts";
+import type { SensitivitySuggestionDto, BenchmarkDto, CreatedTokenDto, InfoDto, MeDto, PtzMoveResultDto, PtzPresetSavedDto, PtzPresetsDto, PurgeDto, MetricsDto, SessionDto, SettingsDto, TokenDto, VideoDevicesDto, BenchmarkResultDto, CameraDto, CameraGroupDto, HomekitDto, EventDto, GpuDto, InferenceDeviceDto, ObjectLabelsDto, ObjectModelDto, ObjectsDto, ObjectsStatusDto, ExportDto, MotionSampleDto, OnvifProbeDto, ProbeResult, PtzDto, PtzPresetDto, SegmentDto, SystemDto, UserDto } from "../src/api-types.ts";
 import { detectConfigOf, PREVIEW_THRESHOLDS, usesPixel } from "../src/detect/config.ts";
 import type { CameraConfig, CameraId, GroupId, Role, Settings, WorkerStatus } from "../src/types.ts";
 import { buildDiagnostics } from "../src/diagnostics.ts";
@@ -122,7 +122,9 @@ addCam({ name: "車道", enabled: true, connection: { type: "tapo", host: "192.1
 // 測速結果（MOCK_BENCH）：done 是四個裝置都測過、stale 是換過模型後的舊結果、partial 是只測了處理器而且撐不住目前的頻率、
 // handback 是內顯沒有實際執行（測速失敗）且 GTX 1650 有 62% 的運算在處理器上、handback1 是只測了內顯而且失敗
 const OBJECTS_SCENARIO = process.env.MOCK_OBJECTS ?? "";
-if (OBJECTS_SCENARIO) settings.objects.enabled = true; // down：detector 程序一直重啟，用來看狀態頁的提醒
+// 靈敏度建議（MOCK_SUGGESTION）：suggest、collecting、none 讓每台都是那個狀態；沒設時第一台建議、第二台收集中、其餘合適。設了會順便開物件辨識
+const SUGGESTION_SCENARIO = process.env.MOCK_SUGGESTION ?? "";
+if (OBJECTS_SCENARIO || SUGGESTION_SCENARIO) settings.objects.enabled = true; // down：detector 程序一直重啟，用來看狀態頁的提醒
 if (OBJECTS_SCENARIO === "missing") settings.devices.objects = "intel:GPU.1";
 if (OBJECTS_SCENARIO === "handback" || OBJECTS_SCENARIO === "mostlycpu") settings.devices.objects = "intel:GPU.0";
 let objectsOnAt = now() - 60_000;
@@ -516,6 +518,22 @@ function mockScore(c: (typeof cams)[number], t: number): number {
   const peak = d.minArea * (0.5 + 1.3 * rng(Math.floor(t / 9_000))());
   const bump = phase < 0.14 ? Math.sin((Math.PI * phase) / 0.14) * peak : 0;
   return Math.min(1, gain * (noise + bump));
+}
+
+function suggestionOf(c: (typeof cams)[number]): SensitivitySuggestionDto {
+  const d = detectConfigOf(c.config);
+  const state = SUGGESTION_SCENARIO || (["suggest", "collecting"][cams.indexOf(c)] ?? "none");
+  if (state === "collecting") return { state: "collecting", objects: 14, empty: 4, need: 10 };
+  if (state === "none") return { state: "none", objects: 31, empty: 22 };
+  return {
+    state: "suggest",
+    objects: 31,
+    empty: 22,
+    skipped: 17,
+    threshold: d.threshold < 35 ? 35 : Math.min(50, d.threshold + 7),
+    minArea: [0.0075, 0.01, 0.015, 0.02, 0.03, 0.05].find((a) => a > d.minArea) ?? d.minArea,
+    eventIds: [4_100_001, 4_100_002, 4_100_003, 4_100_004, 4_100_005, 4_100_006],
+  };
 }
 
 function motionResponse(c: (typeof cams)[number]): Response {
@@ -1020,6 +1038,12 @@ async function route(req: Request, url: URL): Promise<Response> {
     const c = cams.find((x) => x.id === mm![1]);
     if (!c || !c.config.enabled) return err(404, msg("http.cameraNotFound"));
     return motionResponse(c);
+  }
+  mm = path.match(/^\/cameras\/([^/]+)\/sensitivity-suggestion$/);
+  if (mm && m === "GET") {
+    if (!admin) return err(403, msg("http.adminRequired"));
+    const c = cams.find((x) => x.id === mm![1]);
+    return c ? json<SensitivitySuggestionDto>(suggestionOf(c)) : err(404, msg("http.cameraNotFound"));
   }
   mm = path.match(/^\/cameras\/([^/]+)\/days$/);
   if (mm && m === "GET") return json<string[]>(recordedDays(mm[1]!, url.searchParams.get("tz") ?? "UTC"));

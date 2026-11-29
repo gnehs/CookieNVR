@@ -56,6 +56,7 @@ export async function purgeCamera(deps: PurgeDeps, cameraId: CameraId): Promise<
   db.transaction(() => {
     db.query(`DELETE FROM segments WHERE camera_id = ?`).run(cameraId);
     db.query(`DELETE FROM events WHERE camera_id = ?`).run(cameraId);
+    db.query(`DELETE FROM detect_samples WHERE camera_id = ?`).run(cameraId);
   })();
   return { segments: segments.length, events: events.length, bytes };
 }
@@ -63,7 +64,7 @@ export async function purgeCamera(deps: PurgeDeps, cameraId: CameraId): Promise<
 /** Camera ids that still own rows in the database but are not in `isLive`. */
 export function orphanedCameraIds(db: Database, isLive: (id: CameraId) => boolean): CameraId[] {
   const rows = db
-    .query(`SELECT camera_id FROM segments UNION SELECT camera_id FROM events`)
+    .query(`SELECT camera_id FROM segments UNION SELECT camera_id FROM events UNION SELECT camera_id FROM detect_samples`)
     .all() as { camera_id: string }[];
   return rows.map((r) => r.camera_id as CameraId).filter((id) => !isLive(id));
 }

@@ -1,5 +1,6 @@
 import type { DetectFrameState } from "../api-types.ts";
 import type { MaskPolygon } from "../types.ts";
+import { PREVIEW_THRESHOLDS } from "./config.ts";
 
 export const FRAME_W = 320;
 export const FRAME_H = 180;
@@ -26,7 +27,7 @@ export interface Verdict {
   state: DetectFrameState;
   score: number | null;
   motion: boolean;
-  /** 只在要求預覽時：依 `previewThresholds` 各門檻算出的分數 */
+  /** state 是 ok、而且要求預覽或這張在目前設定下算動作時：`PREVIEW_THRESHOLDS` 各門檻算出的分數 */
   curve?: number[];
 }
 
@@ -172,15 +173,16 @@ export class MotionDetector {
     this.warmup = WARMUP_FRAMES;
   }
 
-  process(gray: Uint8Array, params: DiffParams, previewThresholds?: readonly number[]): Verdict {
+  /** preview：有人在看畫面變化，每張都算各門檻的分數；否則只有算動作的畫面算（不是動作的畫面換成更不靈敏的設定也不會是動作） */
+  process(gray: Uint8Array, params: DiffParams, preview = false): Verdict {
     blur3x3(gray, this.blurred);
     if (!this.hasBackground) {
       this.background.set(this.blurred);
       this.hasBackground = true;
     }
     const score = scoreFrame(this.blurred, this.background, this.mask, params.threshold);
-    // 和分數用同一個背景（更新背景之前）算，預覽才和實際判斷一致
-    const curve = previewThresholds ? scoreCurve(this.blurred, this.background, this.mask, previewThresholds) : undefined;
+    // 和分數用同一個背景（更新背景之前）算，預覽與靈敏度建議才和實際判斷一致；光線突變的畫面不附
+    const curve = score <= LIGHT_CHANGE_SCORE && (preview || score > params.minArea) ? scoreCurve(this.blurred, this.background, this.mask, PREVIEW_THRESHOLDS) : undefined;
     if (score > LIGHT_CHANGE_SCORE) {
       this.background.set(this.blurred);
       return { state: "light", score: null, motion: false };

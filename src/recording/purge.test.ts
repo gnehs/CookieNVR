@@ -5,7 +5,8 @@ import { dirname, join, resolve } from "node:path";
 import { openDb } from "../db.ts";
 import type { CameraId } from "../types.ts";
 import { createIndexer } from "./indexer.ts";
-import { purgeCamera, purgeOrphans } from "./purge.ts";
+import { insertSample } from "../detect/sample-store.ts";
+import { orphanedCameraIds, purgeCamera, purgeOrphans } from "./purge.ts";
 import { segmentPath } from "./layout.ts";
 import { tempSettings, writeSegment } from "./test-helpers.ts";
 
@@ -147,4 +148,15 @@ test("a scan queued behind a purge cannot bring deleted recordings back", async 
   await indexer.scanOnce(T + 3600_000);
   await scan;
   expect((db.query(`SELECT COUNT(*) AS n FROM segments`).get() as { n: number }).n).toBe(0);
+});
+
+test("purging a camera drops its detection samples, and a camera that only has samples is an orphan", async () => {
+  const { deps, db, count } = await setup();
+  const add = (cameraId: string) => insertSample(db, { cameraId: cameraId as CameraId, eventId: null, atMs: T, object: false, sustained: [0.1], maskKey: "" }, T);
+  add("cama");
+  add("camb");
+  expect(orphanedCameraIds(db, (id) => id === "camb")).toEqual(["cama" as CameraId]);
+  await purgeCamera(deps, "cama" as CameraId);
+  expect(count("detect_samples", "cama")).toBe(0);
+  expect(count("detect_samples", "camb")).toBe(1);
 });

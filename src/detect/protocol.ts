@@ -55,7 +55,7 @@ export interface FrameResult {
   state: DetectFrameState;
   score: number | null;
   motion: boolean;
-  /** 控制檔要求預覽、而且 state 是 ok 時：`PREVIEW_THRESHOLDS` 各門檻下的分數 */
+  /** state 是 ok、而且控制檔要求預覽或這張算動作時：`PREVIEW_THRESHOLDS` 各門檻下的分數 */
   curve?: number[];
 }
 

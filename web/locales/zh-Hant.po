@@ -970,9 +970,17 @@ msgstr "Apple 家庭"
 msgid "Apple Home (experimental)"
 msgstr "Apple 家庭（實驗性）"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Applied. Save to keep it."
+msgstr "已套用，儲存後才會生效。"
+
 #: web/pages/account/Appearance.tsx
 msgid "Applies to this browser only"
 msgstr "只套用在這個瀏覽器"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Apply"
+msgstr "套用"
 
 #: web/pages/settings-system/ConnectedApps.tsx
 msgid "Apps connected with this key lose access immediately."
@@ -1478,6 +1486,10 @@ msgstr "變化範圍 {area}"
 msgid "Change area larger than"
 msgstr "變化範圍超過"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Change area larger than {area} of the picture"
+msgstr "變化範圍超過畫面的 {area}"
+
 #: web/pages/account/PasswordPanel.tsx
 msgid "Change password"
 msgstr "變更密碼"
@@ -1638,6 +1650,10 @@ msgstr "代碼 {spelledCode}"
 #: web/app/Shell.tsx
 msgid "Collapse sidebar"
 msgstr "收合側欄"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Collecting data to suggest a sensitivity. It needs at least {need} motions where an object was recognized and {need} where nothing was. So far: {objects} and {empty}."
+msgstr "正在收集資料以建議靈敏度。需要至少 {need} 次辨識到物件、以及 {need} 次沒辨識到東西的動作，目前分別是 {objects} 次與 {empty} 次。"
 
 #: web/pages/account/Appearance.tsx
 msgid "Color mode"
@@ -2951,6 +2967,10 @@ msgstr "遇到問題時，可以複製診斷資訊貼給 AI 或技術人員，�
 msgid "If the camera is mounted upside down or flipped in its app, up and down are usually reversed too."
 msgstr "鏡頭倒裝或在相機 App 開了畫面翻轉時，上下通常也會相反。"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "If those events still bother you, for example a bug right in front of the lens, set object detection below to \"Filter\": events are then created only when something you watch for is recognized. Anything recognition misses gets no event, though 24-hour recording keeps it."
+msgstr "如果這些事件還是讓你困擾（例如小蟲飛到鏡頭前），可以把下方的物件辨識改成「過濾」：辨識到你關注的東西才建立事件。辨識漏掉的就不會有事件，不過 24 小時錄影仍然會留著。"
+
 #: web/pages/link/LinkPage.tsx
 msgid "If you allow it, {app} will act as {username} and can:"
 msgstr "允許後，{app} 會以「{username}」的身分："
@@ -3020,6 +3040,10 @@ msgstr "進行中"
 #: web/pages/status/explain.ts
 msgid "In the last 10 minutes recording was interrupted and recovered on its own many times. A common cause is an unstable network signal."
 msgstr "最近 10 分鐘內錄影中斷又自動恢復了很多次，常見原因是網路訊號不穩。"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "In the last 14 days this would have skipped {skipped} of the {empty} motions where nothing was recognized. All {objects} motions where an object was recognized would still be detected."
+msgstr "過去 14 天內，沒辨識到東西的 {empty} 次動作裡，這樣設定會略過 {skipped} 次；辨識到物件的 {objects} 次動作全部照常偵測。"
 
 #: web/pages/settings-system/BenchmarkSection.tsx
 msgid "In use"
@@ -3492,6 +3516,10 @@ msgstr "等待期間又有動作，會算在同一筆事件裡。"
 msgid "Motion that lasts longer is split into a new event, which notifies again. Shorter events give shorter clips to send."
 msgstr "動作持續超過這個時間，就切成新的事件並再通知一次。事件越短，傳送的影片也越短。"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Motions it would have skipped. Check that nobody is in them."
+msgstr "會被略過的動作，請確認裡面沒有人。"
+
 #: web/detect/label-names.ts
 msgctxt "object category"
 msgid "Motorcycle"
@@ -3674,6 +3702,10 @@ msgstr "還沒有勾選任何類別，這台不會記錄任何事件。"
 #: web/detect/object-model.ts
 msgid "No categories selected, no events recorded"
 msgstr "未選類別，不記錄事件"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "No change to suggest. In the last 14 days, no less sensitive setting could skip enough of the motion where nothing was recognized while keeping all the motion with objects."
+msgstr "目前沒有建議的調整。過去 14 天內，沒有更不靈敏的設定能在保留所有辨識到物件的動作下，略過足夠多沒辨識到東西的動作。"
 
 #: web/pages/states/SensorPage.tsx
 msgid "No changes yet. State changes will be logged here."
@@ -4759,6 +4791,7 @@ msgid "Sensitivity"
 msgstr "靈敏度"
 
 #: web/pages/settings-cameras/form-model.ts
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
 msgid "Sensitivity: {level}"
 msgstr "靈敏度{level}"
 
@@ -5085,6 +5118,10 @@ msgstr "越嚴格越不會誤判，但光線不好時可能比較慢才確定。
 #: web/pages/settings-cameras/ObjectSection.tsx
 msgid "Strictness"
 msgstr "嚴格程度"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Suggested change"
+msgstr "建議的調整"
 
 #: web/detect/label-names.ts
 msgctxt "object category"
@@ -5765,6 +5802,10 @@ msgstr "這個映像沒有 Intel 內顯推論元件（只有 amd64 的映像有�
 msgid "This image has no Nvidia inference components. Use the latest-nvidia image"
 msgstr "這個映像沒有 Nvidia 推論元件，請改用 latest-nvidia 映像"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "This is only a suggestion. It relies on object recognition, which can miss things, so a real motion could be skipped too."
+msgstr "這只是依物件辨識得出的建議，而辨識可能漏掉東西，真正的動作也可能因此被略過。"
+
 #: web/server-messages/states.ts
 msgid "This isn't a zip file"
 msgstr "這不是 zip 檔"
@@ -5995,6 +6036,10 @@ msgstr "到攝影機設定開啟"
 #: web/pages/settings-system/ObjectsEmpty.tsx
 msgid "Turn on object detection"
 msgstr "開啟物件辨識"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Turn on object recognition for this camera and CookieNVR can suggest a sensitivity, based on which motions turn out to contain something."
+msgstr "替這台攝影機開啟物件辨識後，CookieNVR 就能依哪些動作真的有東西，建議適合的靈敏度。"
 
 #: web/pages/link/LinkPage.tsx
 msgid "Turn recording and detection on or off, and change every setting (the same as your admin account)"

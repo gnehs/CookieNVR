@@ -84,6 +84,18 @@
 .detect-ptz { display: flex; align-items: flex-start; gap: 8px; margin: 0; max-width: 62ch; }
 .detect-ptz .icon { margin-top: 2px; color: var(--muted); }
 
+/* 靈敏度建議：靈敏度下方的提示或一張建議卡 */
+.sug-note { margin: 0; max-width: 62ch; text-wrap: pretty; }
+.sug-note + .sug-note { margin-top: 8px; }
+.sug { align-items: flex-start; }
+.sug-body { display: grid; gap: 10px; min-width: 0; justify-items: start; }
+.sug-body p, .sug-body ul { margin: 0; }
+.sug-body ul { padding-left: 18px; }
+.sug-cap { color: var(--text-2); }
+.sug-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; width: 100%; max-width: 480px; }
+.sug-shots img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-xs); border: 1px solid var(--border); background: var(--fill-2); }
+.sug-applied { display: flex; align-items: center; gap: 6px; color: var(--ok-text); font-weight: 600; }
+
 /* 遮罩編輯器：快照墊底，SVG 畫遮罩，頂點是 HTML 按鈕（觸控範圍夠大） */
 .mask-stage {
   position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0c0c0e;

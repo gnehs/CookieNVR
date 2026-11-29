@@ -210,3 +210,57 @@ describe("deleting an event deletes its boxes", () => {
     expect(boxRows(db)).toBe(0);
   });
 });
+
+describe("靈敏度建議的樣本", () => {
+  const pxc = (at: number, curve: number[]) => ({ type: "pixel", at, score: 0.02, motion: true, curve }) as const;
+  const obj = (at: number) => ({ type: "objects", at, hits: [] }) as const;
+  const rows = (db: Database) => db.query(`SELECT event_id, at_ms, object, curve, mask_key FROM detect_samples ORDER BY at_ms`).all();
+
+  async function trackerWith(filterWindow?: () => number | null) {
+    const db = openDb(":memory:");
+    const dataDir = await mkdtemp(join(tmpdir(), "cookienvr-tracker-"));
+    const tracker = createEventTracker({ db, dataDir, now: () => 100_000, filterWindow, maskKey: () => "masks-1" });
+    return { db, tracker };
+  }
+
+  test("a finished episode leaves one row with its event, strength and the masks it was recorded under", async () => {
+    const { db, tracker } = await trackerWith();
+    for (const s of [pxc(0, [0.3, 0.1]), pxc(200, [0.2, 0.2]), obj(500), obj(1000)]) tracker.signal(cam, s, 10_000);
+    expect(rows(db)).toEqual([]);
+    tracker.signal(cam, { type: "tick", at: 20_000 }, 10_000);
+    const event = db.query(`SELECT id FROM events`).get() as { id: number };
+    expect(rows(db)).toEqual([{ event_id: event.id, at_ms: 0, object: 0, curve: "[0.2,0.1]", mask_key: "masks-1" }]);
+  });
+
+  test("a max-length split gives each segment its own row and event", async () => {
+    const { db, tracker } = await trackerWith();
+    tracker.signal(cam, pxc(0, [0.5]), 10_000);
+    tracker.signal(cam, pxc(200, [0.5]), 10_000);
+    for (const t of [500, 1000]) tracker.signal(cam, obj(t), 10_000);
+    tracker.signal(cam, pxc(MAX_EVENT_MS, [0.1]), 10_000);
+    tracker.signal(cam, { type: "tick", at: MAX_EVENT_MS + 100 }, 10_000);
+    for (const t of [MAX_EVENT_MS + 200, MAX_EVENT_MS + 300]) tracker.signal(cam, obj(t), 10_000);
+    tracker.signal(cam, pxc(MAX_EVENT_MS + 400, [0.1]), 10_000);
+    tracker.signal(cam, { type: "tick", at: MAX_EVENT_MS + 60_000 }, 10_000);
+    const ids = (db.query(`SELECT id FROM events ORDER BY id`).all() as { id: number }[]).map((r) => r.id);
+    expect(rows(db).map((r) => [(r as { event_id: number }).event_id, (r as { curve: string }).curve])).toEqual([
+      [ids[0]!, "[0.5]"],
+      [ids[1]!, "[0.1]"],
+    ]);
+  });
+
+  test("filter mode discarding the motion leaves a row with no event", async () => {
+    const { db, tracker } = await trackerWith(() => 3_000);
+    for (const s of [pxc(0, [0.3]), pxc(200, [0.3]), obj(500), obj(1000)]) tracker.signal(cam, s, 10_000);
+    tracker.signal(cam, { type: "tick", at: 3_000 }, 10_000);
+    expect(rows(db)).toEqual([{ event_id: null, at_ms: 0, object: 0, curve: "[0.3]", mask_key: "masks-1" }]);
+    expect(db.query(`SELECT COUNT(*) AS n FROM events`).get()).toEqual({ n: 0 });
+  });
+
+  test("stopping mid-event leaves no row", async () => {
+    const { db, tracker } = await trackerWith();
+    for (const s of [pxc(0, [0.3]), pxc(200, [0.3]), obj(500), obj(1000)]) tracker.signal(cam, s, 10_000);
+    tracker.stopAll(2_000);
+    expect(rows(db)).toEqual([]);
+  });
+});

@@ -131,6 +131,20 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX event_boxes_event_at ON event_boxes (event_id, at_ms);
   `,
+  // 靈敏度建議：每段動作有沒有辨識到物件，以及它在各像素門檻下的持續強度（curve，JSON）。
+  // mask_key 是記錄當下排除區域的指紋；event_id 不設外鍵，事件被刪後樣本照樣有用
+  `
+  CREATE TABLE detect_samples (
+    id INTEGER PRIMARY KEY,
+    camera_id TEXT NOT NULL,
+    event_id INTEGER,
+    at_ms INTEGER NOT NULL,
+    object INTEGER NOT NULL,
+    curve TEXT NOT NULL,
+    mask_key TEXT NOT NULL
+  );
+  CREATE INDEX detect_samples_camera_at ON detect_samples (camera_id, at_ms);
+  `,
 ];
 
 /** 開啟資料庫並升級到最新 schema。測試可傳 ":memory:"。 */

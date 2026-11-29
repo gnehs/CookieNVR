@@ -16,6 +16,7 @@ import { SettingRow, SettingsDisclosure } from "../../ui/SettingRow.tsx";
 import { Range } from "./bits.tsx";
 import { ObjectSection } from "./ObjectSection.tsx";
 import { ScoreMeter } from "./ScoreMeter.tsx";
+import { SensitivitySuggestion } from "./SensitivitySuggestion.tsx";
 
 const SNAPSHOT_MS = 2_000;
 
@@ -125,6 +126,8 @@ function MaskPreview({ camera, masks, onMasks, live, copy, children }: { camera:
 export function DetectSection({ camera, value, saved, onChange, onvif, active, objects }: { camera: CameraDto; value: DetectConfig; saved: DetectConfig; onChange: (patch: Partial<DetectConfig>) => void; onvif: boolean; active: boolean; objects: boolean }) {
   const { t } = useLingui();
   const [sens, setSens] = useState<Sensitivity>(() => sensitivityOf(value.threshold));
+  /** 套用建議後加一：滑桿自己記著位置，要換 key 才會重新從表單的值開始 */
+  const [rev, setRev] = useState(0);
   const areaId = useId();
   const live = camera.config.enabled;
   const d = value;
@@ -195,11 +198,25 @@ export function DetectSection({ camera, value, saved, onChange, onvif, active, o
                 </div>
                 <div className="range-row">
                   <span className="range-end">{t`Conservative`}</span>
-                  <Range aria-label={t`Custom sensitivity`} aria-valuetext={sensitivityWord(d.threshold)} initial={thresholdToPos(d.threshold)} onInput={(pos) => onChange({ threshold: posToThreshold(pos) })} />
+                  <Range key={rev} aria-label={t`Custom sensitivity`} aria-valuetext={sensitivityWord(d.threshold)} initial={thresholdToPos(d.threshold)} onInput={(pos) => onChange({ threshold: posToThreshold(pos) })} />
                   <span className="range-end">{t`Sensitive`}</span>
                 </div>
               </div>
             </div>
+            <SensitivitySuggestion
+              cameraId={camera.id}
+              saved={saved}
+              value={d}
+              objectsOn={objects}
+              active={active && live}
+              // 剛好是預設檔就用按鈕上的名字，套用後看到的和建議寫的一致
+              word={(threshold) => (sensitivityOf(threshold) === "custom" ? sensitivityWord(threshold) : sensitivities().find((s) => s.value === sensitivityOf(threshold))!.label)}
+              onApply={(change) => {
+                onChange(change);
+                setSens(sensitivityOf(change.threshold));
+                setRev((r) => r + 1);
+              }}
+            />
           </div>
           <SettingsDisclosure
             title={t`More options`}
@@ -214,7 +231,7 @@ export function DetectSection({ camera, value, saved, onChange, onvif, active, o
                 </div>
                 <div className="range-row">
                   <span className="range-end">{t`Small`}</span>
-                  <Range aria-labelledby={areaId} aria-valuetext={areaText} initial={areaToPos(d.minArea)} onInput={(pos) => onChange({ minArea: posToArea(pos) })} />
+                  <Range key={rev} aria-labelledby={areaId} aria-valuetext={areaText} initial={areaToPos(d.minArea)} onInput={(pos) => onChange({ minArea: posToArea(pos) })} />
                   <span className="range-end">{t`Large`}</span>
                 </div>
                 <small className="hint">{t`Motion counts only when an area this large changes. Raise it to ignore small animals and falling leaves. The live motion curve follows.`}</small>

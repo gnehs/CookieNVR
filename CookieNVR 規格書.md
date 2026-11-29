@@ -220,7 +220,7 @@ CookieNVR 對每台攝影機的每個碼流只開一條連線，再由內建的�
 
 ### detect worker（`src/detect/`）
 
-- 每台啟用的攝影機一個 `detect:<id>`，經 supervisor 執行 `bun src/detect/worker.ts`。worker 內的 ffmpeg 讀轉發層的子碼流（沒有子碼流用主碼流縮小），只解碼一次、輸出兩路：每秒 5 張 320×180 灰階 raw（stdout）與每秒 1 張 640 寬 JPEG（fd 3）。差分在 worker 裡算，主程序只收結果：每張畫面一筆 `{at, state, score, motion}` 與每張 JPEG，以「1 位元組種類＋4 位元組長度」的格式寫在 worker 的 stdout。
+- 每台啟用的攝影機一個 `detect:<id>`，經 supervisor 執行 `bun src/detect/worker.ts`。worker 內的 ffmpeg 讀轉發層的子碼流（沒有子碼流用主碼流縮小），只解碼一次、輸出兩路：每秒 5 張 320×180 灰階 raw（stdout）與每秒 1 張 640 寬 JPEG（fd 3）。差分在 worker 裡算，主程序只收結果：每張畫面一筆 `{at, state, score, motion}`（算動作的畫面另附各像素門檻下的分數 `curve`，見「靈敏度建議」）與每張 JPEG，以「1 位元組種類＋4 位元組長度」的格式寫在 worker 的 stdout。
 - 設定的下行通道是控制檔 `<dataDir>/detect/<id>.json`（supervisor 不給 worker stdin）：差分開關、門檻、最小面積、遮罩、鏡頭是否移動中。主程序先寫暫存檔再改名，worker 每張畫面重讀一次，所以改設定、畫遮罩都不重啟 worker。改門檻、遮罩或開始差分時重設背景。
 - 卡死判定：15 秒沒有新畫面（啟動後 20 秒寬限）。
 - 快照 `GET /api/cameras/:id/snapshot.jpg` 回最新一張 JPEG（`x-snapshot-at` 是取得時間）；還沒有畫面時最多等 5 秒；30 秒內都沒有新畫面（連不上）回 503；攝影機不存在或已停用回 404。
@@ -268,6 +268,16 @@ CookieNVR 對每台攝影機的每個碼流只開一條連線，再由內建的�
 5. 同一台同一時間只有一筆事件：畫面差分與相機事件並用時，任一來源先觸發就建立，另一來源在進行中觸發就併入，`source` 記為 `both`。相機事件的人形、車輛、寵物記進 `labels`（person、vehicle、pet）。
 6. 關閉偵測或拿掉某個來源、刪除攝影機、主程序結束時，進行中的事件立刻收尾。主程序當機留下沒結束的事件，下次啟動時以「現在」收尾，但不超過開始後這台的事件最長時間。
 7. 狀態機是純函式（`src/events/lifecycle.ts`），資料庫、縮圖、物件框與通知在 `src/events/tracker.ts`。縮圖從辨識畫面來時一併存下那張畫面的框，從一般快照來時框清為 NULL；事件進行中的每張辨識結果另存一列框（見「物件辨識 → 流程」）。
+
+### 靈敏度建議
+
+蟲、燈光切換這類誤報，YOLO 都看不到東西。飛到鏡頭前的蟲面積很大，調最小面積沒用；半透明、對比低的可以靠像素門檻濾掉，夜間被紅外線打亮的就分不開，只能用過濾模式。物件辨識開著時，系統記下每一段動作有沒有辨識到物件、以及它在每個像素門檻下的強度，再建議一個比較不靈敏、能濾掉沒辨識到東西的動作、又不漏掉任何辨識到物件的設定。只給建議，不會自動改設定。
+
+- **強度**：每張動作畫面用 `scoreCurve` 在 `PREVIEW_THRESHOLDS` 各門檻算分數（worker 在有人看預覽，或這張在目前設定下算動作時才算；不是動作的畫面換成更不靈敏的設定也不會是，所以平常不多花運算）。事件要連續 2 張動作畫面（`START_FRAMES`）才會觸發，所以一段動作的強度 `sustained` 是每對連續動作畫面「各門檻分數取小」的歷來最大值；中間夾一張不是動作的畫面就斷開重算。這段動作在像素門檻 t、最小面積 a 下會觸發，若且唯若 `sustained(t) > a`。
+- **樣本**：狀態機（`lifecycle.ts`）在一段動作正常結束時（冷卻結束、達到事件長度上限而切段、過濾模式的等待期限到了而丟棄）產生 `sample` 效果 `{at, object, sustained}`。`object` 是這一段自己看到過物件（切段後沿用的標籤不算）；沒看到時要夠確定才算「沒辨識到物件」：至少收到 `OBJECT_FRAMES` 次辨識結果、一次都沒出現過任何物件（單張未確認的、以及因為靜止而沒算進事件的人，都算模稜兩可，不記）、而且來源沒有相機事件。沒有成對的動作畫面、或被 `stop` 收掉的不記。切段後的每一段各自重算。過濾模式丟棄的沒有事件 id。
+- **儲存**：`detect_samples`（見資料模型）。每台保留 14 天、最多 1000 筆，寫入時順便清。`mask_key` 是記錄當下 `detect.masks` 的指紋，改了排除區域之後，舊樣本不拿來評估。
+- **建議**（`src/detect/sensitivity-suggestion.ts`，純函式）：只看在目前設定下會觸發的樣本；辨識到物件與沒辨識到的各要 10 段，不夠回 `collecting`。候選只往不靈敏的方向（漏掉的動作不會留下紀錄，更靈敏的設定無從驗證）：像素門檻是目前值加上 `PREVIEW_THRESHOLDS` 中更大、不超過 50 的，最小面積是目前值加上 0.75%、1%、1.5%、2%、3%、5% 中更大的。候選要讓每一段有物件的樣本都有 `sustained(t) > a × 1.2`（餘裕）才算安全；安全的候選中濾掉最多沒辨識到物件的，同樣多時改的參數少的優先，再來是變動小的。至少濾掉 3 段而且至少占沒辨識到物件的 20% 才建議，否則回 `none`。`suggest` 附最多 6 筆最新、事件還在而且有縮圖的被濾掉的事件 id，讓使用者確認裡面沒人。
+- **介面**：偵測設定頁在靈敏度下方顯示。物件辨識或這台的模式是關閉時，只提示開啟後可以建議；否則依狀態顯示收集進度、「沒有建議的調整」（這台是標註模式時另外提示可改用過濾模式）或建議（會少觸發幾段、辨識到物件的全部保留、要改的靈敏度與變動面積、被濾掉的縮圖，以及「這是依辨識得出的建議，辨識可能漏掉東西」）。「套用」只改表單，使用者自己儲存。
 
 ### 相機事件（ONVIF）
 
@@ -799,6 +809,7 @@ cookienvr-ha/
 | POST | `/api/cameras/test` | 測試連線（ffprobe＋ONVIF 探測） | 管理員 |
 | GET | `/api/cameras/:id/snapshot.jpg` | 最新快照（detect worker 每秒更新；還沒有畫面等最多 5 秒，連不上 503，停用 404） | 一般使用者 |
 | GET | `/api/cameras/:id/motion` | SSE：每張畫面一筆 `sample`（`MotionSampleDto`：分數、是否超過最小面積、狀態、是否有進行中事件），給偵測設定頁 | 管理員 |
+| GET | `/api/cameras/:id/sensitivity-suggestion` | 依已儲存的設定與最近 14 天的樣本，建議比較不靈敏的設定（`SensitivitySuggestionDto`：`collecting`、`none` 或 `suggest`，見「靈敏度建議」） | 管理員 |
 | GET | `/api/cameras/:id/live.mp4?quality=` | 即時 fMP4 串流（`sd`／`hd`，預設 `sd`；沒有串流回 404，20 秒內等不到畫面回 503） | 一般使用者 |
 | GET | `/api/live?cameras=&quality=` | 多台即時串流包在一條連線（格式見「即時預覽」） | 一般使用者 |
 | GET / POST | `/api/cameras/:id/ptz` | 取得能力與預置點／移動、停止、前往預置點 | 一般使用者 |
@@ -840,6 +851,7 @@ SSE 訊息格式（型別在 `src/api-types.ts` 的 `StreamMessage`）：`event:
 | `segments` | id, camera\_id, path, start\_ms, end\_ms, size | 索引 (camera\_id, start\_ms)；錄製中的片段 end\_ms 為 NULL |
 | `events` | id（AUTOINCREMENT，刪掉的 id 不重用，瀏覽器才不會拿到快取的舊縮圖）, camera\_id, source（pixel / onvif / both）, start\_ms, end\_ms, score, labels（JSON）, has\_thumb, thumb\_boxes（JSON，可為 NULL） | 索引 (camera\_id, start\_ms)、(start\_ms)；labels 為類別鍵（物件辨識與 ONVIF 的 person、vehicle、pet，見「物件辨識 → 模型」）；thumb\_boxes 是縮圖那張辨識畫面的物件框 `[{label, score, box: [x1, y1, x2, y2]}]`，縮圖是一般快照時為 NULL |
 | `event_boxes` | event\_id（外鍵，ON DELETE CASCADE）, at\_ms, boxes（JSON） | 索引 (event\_id, at\_ms)；事件進行中每張有算數物件的辨識結果一列。刪事件（手動、保留期限、刪攝影機）都經過 `DELETE FROM events`，框跟著刪 |
+| `detect_samples` | id, camera\_id, event\_id（可為 NULL，不設外鍵）, at\_ms, object（0 / 1）, curve（JSON，`PREVIEW_THRESHOLDS` 各門檻下的持續強度）, mask\_key | 索引 (camera\_id, at\_ms)；靈敏度建議的樣本，每台保留 14 天、最多 1000 筆。刪攝影機時一併清除 |
 
 - 匯出工作佇列只在記憶體；worker 重啟紀錄寫入 `/data/logs/` 的日誌檔，保留 30 天，給狀態頁與排錯。
 - 使用者自備的物件辨識模型放在 `/data/models/`。

@@ -40,3 +40,21 @@ export function detectConfigOf(config: CameraConfig): DetectConfig {
 
 export const usesPixel = (d: DetectConfig) => d.enabled && d.source !== "onvif";
 export const usesOnvif = (d: DetectConfig) => d.enabled && d.source !== "pixel";
+
+/**
+ * 從 worker 的各門檻分數（`PREVIEW_THRESHOLDS` 順序）推算任一像素門檻下的分數：門檻剛好在表上就直接用，
+ * 落在兩個門檻之間就線性內插（分數隨門檻單調下降，內插不會超出兩端）。設定頁預覽與靈敏度建議共用。
+ */
+export function scoreAtThreshold(curve: readonly number[], threshold: number): number {
+  const ts = PREVIEW_THRESHOLDS;
+  if (threshold <= ts[0]) return curve[0] ?? 0;
+  for (let i = 1; i < ts.length; i++) {
+    const hi = ts[i]!;
+    if (threshold <= hi) {
+      const lo = ts[i - 1]!;
+      const f = (threshold - lo) / (hi - lo);
+      return (curve[i - 1] ?? 0) + f * ((curve[i] ?? 0) - (curve[i - 1] ?? 0));
+    }
+  }
+  return curve[ts.length - 1] ?? 0;
+}

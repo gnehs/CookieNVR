@@ -2,7 +2,8 @@ import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { DetectFrameState, MotionSampleDto } from "../../../src/api-types.ts";
 import { api } from "../../api.ts";
-import { meterY, scoreAtThreshold, TRIGGER_Y } from "../../detect/model.ts";
+import { scoreAtThreshold } from "../../../src/detect/config.ts";
+import { meterY, TRIGGER_Y } from "../../detect/model.ts";
 import { DETECT_FRAME_TEXT, MOTION_LEVEL_TEXT } from "../../health.ts";
 
 /** 曲線顯示最近這麼久 */

@@ -970,9 +970,17 @@ msgstr "Apple ホーム"
 msgid "Apple Home (experimental)"
 msgstr "Apple ホーム（試験的）"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Applied. Save to keep it."
+msgstr "適用しました。保存すると反映されます。"
+
 #: web/pages/account/Appearance.tsx
 msgid "Applies to this browser only"
 msgstr "このブラウザにのみ適用"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Apply"
+msgstr "適用"
 
 #: web/pages/settings-system/ConnectedApps.tsx
 msgid "Apps connected with this key lose access immediately."
@@ -1478,6 +1486,10 @@ msgstr "変化範囲 {area}"
 msgid "Change area larger than"
 msgstr "変化範囲がこれを超えたら"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Change area larger than {area} of the picture"
+msgstr "画面の {area} を超える変化"
+
 #: web/pages/account/PasswordPanel.tsx
 msgid "Change password"
 msgstr "パスワードを変更"
@@ -1638,6 +1650,10 @@ msgstr "コード {spelledCode}"
 #: web/app/Shell.tsx
 msgid "Collapse sidebar"
 msgstr "サイドバーを閉じる"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Collecting data to suggest a sensitivity. It needs at least {need} motions where an object was recognized and {need} where nothing was. So far: {objects} and {empty}."
+msgstr "感度を提案するためのデータを集めています。物体が認識された動きと何も認識されなかった動きが、それぞれ {need} 件以上必要です。現在はそれぞれ {objects} 件と {empty} 件です。"
 
 #: web/pages/account/Appearance.tsx
 msgid "Color mode"
@@ -2951,6 +2967,10 @@ msgstr "問題が起きたときは、診断情報をコピーして AI や担�
 msgid "If the camera is mounted upside down or flipped in its app, up and down are usually reversed too."
 msgstr "カメラを逆さまに設置したり、カメラのアプリで映像を反転したりしている場合は、上下も逆になるのが一般的です。"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "If those events still bother you, for example a bug right in front of the lens, set object detection below to \"Filter\": events are then created only when something you watch for is recognized. Anything recognition misses gets no event, though 24-hour recording keeps it."
+msgstr "それでもこうしたイベントが気になる場合（レンズの目の前を虫が飛ぶなど）は、下の物体検出を「フィルター」にしてください。指定した対象を認識したときだけイベントが作られます。認識できなかったものはイベントになりませんが、24時間録画には残ります。"
+
 #: web/pages/link/LinkPage.tsx
 msgid "If you allow it, {app} will act as {username} and can:"
 msgstr "許可すると、{app} は「{username}」として次のことができます。"
@@ -3020,6 +3040,10 @@ msgstr "進行中"
 #: web/pages/status/explain.ts
 msgid "In the last 10 minutes recording was interrupted and recovered on its own many times. A common cause is an unstable network signal."
 msgstr "直近10分間に、録画が中断して自動で復旧することが何度もありました。多くの場合、ネットワークの電波が不安定なことが原因です。"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "In the last 14 days this would have skipped {skipped} of the {empty} motions where nothing was recognized. All {objects} motions where an object was recognized would still be detected."
+msgstr "過去 14 日間で、何も認識されなかった {empty} 件の動きのうち {skipped} 件がスキップされます。物体が認識された {objects} 件の動きはすべてこれまでどおり検出されます。"
 
 #: web/pages/settings-system/BenchmarkSection.tsx
 msgid "In use"
@@ -3492,6 +3516,10 @@ msgstr "待機中にまた動きがあると、同じイベントとして扱わ
 msgid "Motion that lasts longer is split into a new event, which notifies again. Shorter events give shorter clips to send."
 msgstr "動きがこれより長く続くと新しいイベントに分割され、もう一度通知します。イベントが短いほど、送る動画も短くなります。"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Motions it would have skipped. Check that nobody is in them."
+msgstr "スキップされる動きです。人が映っていないか確認してください。"
+
 #: web/detect/label-names.ts
 msgctxt "object category"
 msgid "Motorcycle"
@@ -3674,6 +3702,10 @@ msgstr "カテゴリが選択されていないため、このカメラはイベ
 #: web/detect/object-model.ts
 msgid "No categories selected, no events recorded"
 msgstr "カテゴリ未選択のため、イベントは記録されません"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "No change to suggest. In the last 14 days, no less sensitive setting could skip enough of the motion where nothing was recognized while keeping all the motion with objects."
+msgstr "提案できる変更はありません。過去14日間で、物体を認識した動きをすべて残しつつ、何も認識しなかった動きを十分に除ける低い感度の設定はありませんでした。"
 
 #: web/pages/states/SensorPage.tsx
 msgid "No changes yet. State changes will be logged here."
@@ -4759,6 +4791,7 @@ msgid "Sensitivity"
 msgstr "感度"
 
 #: web/pages/settings-cameras/form-model.ts
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
 msgid "Sensitivity: {level}"
 msgstr "感度：{level}"
 
@@ -5085,6 +5118,10 @@ msgstr "厳しいほど誤判定は減りますが、暗いときは確定まで
 #: web/pages/settings-cameras/ObjectSection.tsx
 msgid "Strictness"
 msgstr "厳しさ"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Suggested change"
+msgstr "提案する変更"
 
 #: web/detect/label-names.ts
 msgctxt "object category"
@@ -5765,6 +5802,10 @@ msgstr "このイメージには Intel 内蔵グラフィックス用の推論�
 msgid "This image has no Nvidia inference components. Use the latest-nvidia image"
 msgstr "このイメージには Nvidia 用の推論コンポーネントがありません。latest-nvidia イメージを使ってください"
 
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "This is only a suggestion. It relies on object recognition, which can miss things, so a real motion could be skipped too."
+msgstr "これは物体認識にもとづく提案にすぎません。認識は見逃すことがあるため、本物の動きもスキップされる可能性があります。"
+
 #: web/server-messages/states.ts
 msgid "This isn't a zip file"
 msgstr "zip ファイルではありません"
@@ -5995,6 +6036,10 @@ msgstr "カメラ設定でオンにする"
 #: web/pages/settings-system/ObjectsEmpty.tsx
 msgid "Turn on object detection"
 msgstr "物体検出をオンにする"
+
+#: web/pages/settings-cameras/SensitivitySuggestion.tsx
+msgid "Turn on object recognition for this camera and CookieNVR can suggest a sensitivity, based on which motions turn out to contain something."
+msgstr "このカメラで物体認識をオンにすると、実際に何かが映っていた動きをもとに、CookieNVR が感度を提案できます。"
 
 #: web/pages/link/LinkPage.tsx
 msgid "Turn recording and detection on or off, and change every setting (the same as your admin account)"

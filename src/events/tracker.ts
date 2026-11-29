@@ -4,6 +4,7 @@ import { rename, rm } from "node:fs/promises";
 import type { EventBoxDto, EventDto } from "../api-types.ts";
 import type { CameraId, Unsubscribe } from "../types.ts";
 import { DEFAULT_DETECT } from "../detect/config.ts";
+import { insertSample } from "../detect/sample-store.ts";
 import { initialState, step, wantsObjects, type LifecycleState, type Signal } from "./lifecycle.ts";
 import { activeEvents, closeDangling, deleteEventRow, getEvent, insertEvent, insertEventBoxes, updateEvent } from "./store.ts";
 import { thumbPath } from "./paths.ts";
@@ -63,6 +64,8 @@ export interface TrackerDeps {
   filterWindow?: (cameraId: CameraId) => number | null;
   /** 這台的事件最長多久（毫秒）；沒給就是預設的 10 分鐘 */
   maxEventMs?: (cameraId: CameraId) => number;
+  /** 這台現在排除區域的指紋（`maskKeyOf`），靈敏度建議的樣本記下它；沒給就是空字串 */
+  maskKey?: (cameraId: CameraId) => string;
 }
 
 export function createEventTracker(deps: TrackerDeps): EventTracker {
@@ -115,6 +118,8 @@ export function createEventTracker(deps: TrackerDeps): EventTracker {
         } else if (fx.type === "update" && t.eventId !== null) {
           emit("update", updateEvent(db, t.eventId, { score: fx.score, source: fx.source, labels: fx.labels }));
           setThumb(t, t.eventId, fx.thumb, frame);
+        } else if (fx.type === "sample") {
+          insertSample(db, { cameraId, eventId: fx.event ? t.eventId : null, atMs: fx.at, object: fx.object, sustained: fx.sustained, maskKey: deps.maskKey?.(cameraId) ?? "" }, now());
         } else if (fx.type === "end" && t.eventId !== null) {
           const id = t.eventId;
           t.eventId = null;

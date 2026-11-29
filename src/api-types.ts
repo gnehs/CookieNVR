@@ -458,6 +458,19 @@ export interface MotionSampleDto {
   curve?: number[];
 }
 
+/**
+ * GET /api/cameras/:id/sensitivity-suggestion（管理員）：依這台最近 14 天每段動作有沒有辨識到物件，建議比較不靈敏的設定。
+ * objects / empty 是在目前設定下會觸發的動作中，辨識到物件與沒辨識到的段數。
+ * - collecting：樣本不夠，各需要 need 段
+ * - none：目前設定已經合適，或沒有哪個比較不靈敏的設定能濾掉夠多又不漏掉有物件的
+ * - suggest：改成 threshold、minArea 會少觸發 skipped 段沒辨識到物件的動作，辨識到物件的全部留著；
+ *   eventIds 是其中最新、事件還在而且有縮圖的幾筆，讓使用者確認裡面沒人
+ */
+export type SensitivitySuggestionDto =
+  | { state: "collecting"; objects: number; empty: number; need: number }
+  | { state: "none"; objects: number; empty: number }
+  | { state: "suggest"; objects: number; empty: number; skipped: number; threshold: number; minArea: number; eventIds: number[] };
+
 /** `GET /api/stream` 連上時的第一筆訊息，也是斷線重連後的完整狀態 */
 export interface StreamSnapshotDto {
   cameras: CameraDto[];

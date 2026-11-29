@@ -154,7 +154,7 @@ export function createDetection(opts: DetectionOptions): Detection {
     }
     const id = c.camera.id;
     if (usesPixel(c.detect) && !c.paused) {
-      opts.events.signal(id, { type: "pixel", at: r.at, score: r.score, motion: r.motion }, c.detect.cooldownSec * 1000);
+      opts.events.signal(id, { type: "pixel", at: r.at, score: r.score, motion: r.motion, ...(r.curve ? { curve: r.curve } : {}) }, c.detect.cooldownSec * 1000);
     }
     if (c.samples.size === 0) return;
     const sample: MotionSampleDto = {

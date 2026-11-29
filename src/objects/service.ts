@@ -248,7 +248,10 @@ export function createObjectDetection(opts: ObjectDetectionOptions): ObjectDetec
         let still = stationary.get(job.cameraId);
         if (!still) stationary.set(job.cameraId, (still = new StationaryFilter()));
         const boxes = qualifying(still.moving(detections, job.at), detect);
-        opts.events.signal(job.cameraId, { type: "objects", at: job.at, hits: toHits(boxes) }, detect.cooldownSec * 1000, { jpeg: job.jpeg, boxes });
+        const isPerson = (d: { label: string }) => d.label === "person";
+        // 坐著不動的人不算進事件，但靈敏度建議也不能把這段當成什麼都沒有
+        const stillPerson = !boxes.some(isPerson) && qualifying(detections, detect).some(isPerson);
+        opts.events.signal(job.cameraId, { type: "objects", at: job.at, hits: toHits(boxes), ...(stillPerson ? { stillPerson } : {}) }, detect.cooldownSec * 1000, { jpeg: job.jpeg, boxes });
       }
     }
     pump();

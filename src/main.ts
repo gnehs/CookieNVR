@@ -11,6 +11,8 @@ import { probeCamera } from "./camera/probe.ts";
 import { openDb } from "./db.ts";
 import { buildDiagnostics, redact } from "./diagnostics.ts";
 import { createDetection } from "./detect/manager.ts";
+import { maskKeyOf } from "./detect/sample-store.ts";
+import { sensitivityRoutes } from "./detect/sensitivity-route.ts";
 import { createEventTracker, eventRoutes } from "./events/index.ts";
 import { countEventsSince } from "./events/store.ts";
 import { createExports, exportRoutes } from "./export/index.ts";
@@ -119,6 +121,10 @@ const events = createEventTracker({
   maxEventMs: (id) => {
     const camera = cameras.get(id);
     return (camera ? detectConfigOf(camera.config) : DEFAULT_DETECT).maxEventSec * 1000;
+  },
+  maskKey: (id) => {
+    const camera = cameras.get(id);
+    return maskKeyOf((camera ? detectConfigOf(camera.config) : DEFAULT_DETECT).masks);
   },
 });
 const objects = createObjectDetection({
@@ -423,6 +429,7 @@ const routes = [
   ...exportRoutes(exportJobs, db),
   ...ptzRoutes({ hub: ptz }),
   ...detection.routes(),
+  ...sensitivityRoutes({ db, cameras }),
   ...objects.routes(),
   ...stateRoutes(states),
   ...videoCodecs.routes(decodeStatus),

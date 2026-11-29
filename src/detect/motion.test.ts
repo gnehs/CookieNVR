@@ -130,10 +130,33 @@ test("每個預覽門檻下的分數都和實際判斷用的分數完全相同�
   }
 });
 
-test("只有要求預覽時才附上各門檻的分數", () => {
+test("沒有人看預覽時，只有算動作的畫面才附上各門檻的分數；有人看每張都附", () => {
   const { d, bg } = warmedUp();
   expect(d.process(bg, params).curve).toBeUndefined();
-  const r = d.process(withSquare(bg, 100, 60, 40), params, PREVIEW_THRESHOLDS);
-  expect(r.curve).toHaveLength(PREVIEW_THRESHOLDS.length);
-  expect(r.curve![PREVIEW_THRESHOLDS.indexOf(25)]).toBe(r.score!);
+  // 低於最小面積的小物體不是動作，換成更不靈敏的設定也不會是
+  const tiny = d.process(withSquare(bg, 120, 70, 8), params);
+  expect(tiny.motion).toBe(false);
+  expect(tiny.curve).toBeUndefined();
+  const moving = d.process(withSquare(bg, 100, 60, 40), params);
+  expect(moving.motion).toBe(true);
+  expect(moving.curve).toHaveLength(PREVIEW_THRESHOLDS.length);
+  expect(moving.curve![PREVIEW_THRESHOLDS.indexOf(25)]).toBe(moving.score!);
+
+  const watched = warmedUp();
+  expect(watched.d.process(watched.bg, params, true).curve).toEqual(PREVIEW_THRESHOLDS.map(() => 0));
+});
+
+test("曲線用更新背景之前的畫面算，和判斷用的分數一致", () => {
+  const { d, bg } = warmedUp();
+  const frame = withSquare(bg, 100, 60, 40);
+  const first = d.process(frame, params);
+  // 同一張畫面的第二次：背景已經往它靠近一步，分數與曲線仍然是同一個背景算出的
+  const second = d.process(frame, params);
+  for (const v of [first, second]) expect(v.curve![PREVIEW_THRESHOLDS.indexOf(25)]).toBe(v.score!);
+});
+
+test("光線突變的畫面不附曲線，即使有人看預覽", () => {
+  const { d, bg } = warmedUp();
+  const v = d.process(bg.map((x) => Math.min(255, x + 80)), params, true);
+  expect(v).toEqual({ state: "light", score: null, motion: false });
 });
