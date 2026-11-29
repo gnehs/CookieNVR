@@ -7,9 +7,10 @@ import { msg, zh, type Msg } from "../messages/index.ts";
 import { getSegment, segmentsInRange } from "../recording/store.ts";
 import type { CameraId, CameraStore } from "../types.ts";
 import { processStartToken, reapOrphans, signalGroup, writePidFile } from "../workers/process-group.ts";
+import type { BoxShifts } from "./box-lag.ts";
 import { exportFileName } from "./filename.ts";
 import type { BoxSample } from "../events/store.ts";
-import { overlayBoxes, overlayFilter } from "./overlay.ts";
+import { overlayBoxes, overlayFilter, type OverlayBox } from "./overlay.ts";
 import { planExport, type ExportPlan, type PlanPart } from "./plan.ts";
 
 export const EXPORT_TIMEOUT_MS = 10 * 60_000;
@@ -35,6 +36,8 @@ export interface ExportsOptions {
   /** Records the running ffmpeg so a crashed main process's leftover is killed on the next start. */
   pidFile: string;
   freeBytes: () => Promise<number>;
+  /** How far detection times trail the recording; without it boxes are drawn at their detection times. */
+  boxShifts?: BoxShifts;
   now?: () => number;
   timeoutMs?: number;
   killGraceMs?: number;
@@ -246,7 +249,15 @@ export function createExports(opts: ExportsOptions): Exports {
     const files = await stage(job, plan.parts);
     if (files.length === 0) throw new ExportError("empty", msg("export.purged"));
     const dir = dirOf(job);
-    const overlay = job.boxes ? overlayBoxes(job.boxes, files.map((f) => f.part)) : [];
+    let overlay: OverlayBox[] = [];
+    if (job.boxes) {
+      const parts = files.map((f) => f.part);
+      // Late boxes beat no clip, so a failed measurement does not fail the export.
+      const shifts = await opts.boxShifts?.(job.cameraId, parts).catch((e) => void console.error(`[export] ${job.id} box timing`, e));
+      overlay = overlayBoxes(job.boxes, parts, shifts || []);
+      // Cancelled or shut down while measuring: there is no ffmpeg yet for remove() to stop.
+      if (!jobs.has(job.id) || closed) return void (await rm(dir, { recursive: true, force: true }));
+    }
     const listPath = join(dir, "list.txt");
     await Bun.write(listPath, concatList(files, overlay.length > 0));
     const partial = join(dir, "export.partial.mp4");

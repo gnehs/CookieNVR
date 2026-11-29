@@ -15,6 +15,7 @@ import { maskKeyOf } from "./detect/sample-store.ts";
 import { sensitivityRoutes } from "./detect/sensitivity-route.ts";
 import { createEventTracker, eventRoutes } from "./events/index.ts";
 import { countEventsSince } from "./events/store.ts";
+import { createBoxShifts } from "./export/box-lag.ts";
 import { createExports, exportRoutes } from "./export/index.ts";
 import { hostLabel, instanceLabel, loadInstanceId, startMdns, type MdnsResponder } from "./discovery/index.ts";
 import { portInUseMessage, readEnv, recordPermissionMessage } from "./env.ts";
@@ -94,6 +95,7 @@ const exportJobs = createExports({
   env,
   dir: exportsDir,
   pidFile: join(logDir, "export.pid.json"),
+  boxShifts: createBoxShifts({ db, dataDir: env.dataDir, env, onMeasured: (id, lagMs, n) => console.log(`[export] 攝影機 ${id} 的辨識比錄影晚 ${lagMs} ms（${n} 筆事件）`) }),
   freeBytes: async () => {
     const fs = await statfs(exportsDir);
     return fs.bavail * fs.bsize;

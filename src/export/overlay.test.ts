@@ -26,6 +26,14 @@ const at = (s: number, boxes: EventBoxDto[]): BoxSample => ({ atMs: T + s * 1000
 const times = (boxes: { fromS: number; toS: number }[]) => boxes.map((b) => [b.fromS, b.toS]);
 
 describe("overlayBoxes", () => {
+  test("detection times trail the recording: each part's boxes move earlier by that part's shift", () => {
+    const parts = [part(0, 10), part(20, 10)];
+    expect(times(overlayBoxes([at(5, [person()]), at(25, [person(0.5)])], parts, [2000, 3000]))).toEqual([
+      [3, 5],
+      [12, 14],
+    ]);
+  });
+
   test("a detection maps through the parts: earlier parts' length plus the offset inside its own, and a gap is skipped", () => {
     // Recorded [3, 10) and [40, 45): output 0-7 s, then 7-12 s.
     const parts = [part(3, 7), part(40, 5)];
