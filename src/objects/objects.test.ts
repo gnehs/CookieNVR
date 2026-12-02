@@ -36,30 +36,54 @@ test("object-only zones drop objects centred inside them, like the motion masks 
   expect(toHits(boxes)).toEqual([{ label: "car", score: 0.8 }]);
 });
 
-test("a car parked in the same spot stops counting, while one that moves or a new arrival still counts", () => {
+test("something that was already there and never moves never counts, however many frames see it", () => {
   const f = new StationaryFilter();
-  const parked = (jitter = 0) => det("car", 0.9, [0.1 + jitter, 0.5, 0.3 + jitter, 0.7]);
-  expect(f.moving([parked()], 0)).toHaveLength(1);
-  expect(f.moving([parked(0.01)], 1_000)).toHaveLength(1);
-  // 隔了很久的下一次事件：別處有人在動，停著的車不再算
-  const person = det("person", 0.8, [0.6, 0.2, 0.7, 0.6]);
-  expect(f.moving([parked(0.005), person], STATIONARY_MS + 60_000)).toEqual([person]);
-  // 同一個位置旁邊開來另一台車
-  const other = det("car", 0.9, [0.5, 0.5, 0.7, 0.7]);
-  expect(f.moving([parked(), other], STATIONARY_MS + 61_000)).toEqual([other]);
-  // 停著的車開走了：框移到別處就算
-  const leaving = det("car", 0.9, [0.25, 0.5, 0.45, 0.7]);
-  expect(f.moving([leaving], STATIONARY_MS + 62_000)).toEqual([leaving]);
+  // 停著的機車被認成人：每張都在，框只抖幾個百分點
+  const scooter = (jitter = 0) => det("person", 0.6, [0.78 + jitter, 0.3, 0.94 + jitter, 0.57]);
+  for (let i = 0; i < 20; i++) expect(f.moving([scooter((i % 3) * 0.005)], i * 500)).toEqual([]);
 });
 
-test("a stationary spot is forgotten after it goes unseen for several recognitions", () => {
+test("a person walking in counts from the second sighting, even when slow recognition leaves no overlap between frames", () => {
   const f = new StationaryFilter();
-  const car = det("car", 0.9, [0.1, 0.5, 0.3, 0.7]);
-  f.moving([car], 0);
-  expect(f.moving([car], STATIONARY_MS)).toEqual([]);
+  const at = (x: number) => det("person", 0.8, [x, 0.2, x + 0.1, 0.6]);
+  expect(f.moving([at(0.1)], 0)).toEqual([]);
+  expect(f.moving([at(0.15)], 500)).toEqual([at(0.15)]);
+  // 每秒 0.5 張：兩張之間走了超過一個身寬
+  expect(f.moving([at(0.32)], 2_500)).toEqual([at(0.32)]);
+});
+
+test("a walker passing a parked false sighting does not take over its memory", () => {
+  const f = new StationaryFilter();
+  const scooter = det("person", 0.6, [0.6, 0.3, 0.7, 0.6]);
+  const walker = (x: number) => det("person", 0.8, [x, 0.3, x + 0.1, 0.6]);
+  f.moving([scooter], 0);
+  f.moving([scooter, walker(0.3)], 500);
+  expect(f.moving([scooter, walker(0.45)], 1_000)).toEqual([walker(0.45)]);
+  expect(f.moving([scooter, walker(0.58)], 1_500)).toEqual([walker(0.58)]);
+});
+
+test("a car that drives in counts, stops counting once parked for a while, and counts again when it leaves", () => {
+  const f = new StationaryFilter();
+  const car = (x: number) => det("car", 0.9, [x, 0.5, x + 0.2, 0.7]);
+  f.moving([car(0.5)], 0);
+  expect(f.moving([car(0.3)], 500)).toEqual([car(0.3)]);
+  expect(f.moving([car(0.1)], 1_000)).toEqual([car(0.1)]);
+  expect(f.moving([car(0.105)], 1_000 + STATIONARY_MS - 1)).toEqual([car(0.105)]);
+  // 隔了很久的下一次事件：別處有人在動，停著的車不再算
+  expect(f.moving([car(0.1)], 1_000 + STATIONARY_MS + 60_000)).toEqual([]);
+  expect(f.moving([car(0.25)], 1_000 + STATIONARY_MS + 61_000)).toEqual([car(0.25)]);
+});
+
+test("a spot is forgotten after it goes unseen for several recognitions", () => {
+  const f = new StationaryFilter();
+  const car = (x: number) => det("car", 0.9, [x, 0.5, x + 0.2, 0.7]);
+  f.moving([car(0.3)], 0);
+  f.moving([car(0.1)], 500);
+  expect(f.moving([car(0.1)], 500 + STATIONARY_MS)).toEqual([]);
   for (let i = 1; i <= 10; i++) f.moving([], STATIONARY_MS + i * 1_000);
-  // 同一個位置又出現一台車，是新來的
-  expect(f.moving([car], STATIONARY_MS + 20_000)).toEqual([car]);
+  // 同一個位置又出現一台車：沒看到它開進來，要動了才算
+  expect(f.moving([car(0.1)], STATIONARY_MS + 20_000)).toEqual([]);
+  expect(f.moving([car(0.2)], STATIONARY_MS + 20_500)).toEqual([car(0.2)]);
 });
 
 test("the queue drops frames that waited more than a second", () => {
@@ -193,8 +217,12 @@ test("frames go to the detector one at a time and results become object signals 
   expect(h.frames.map((f) => [...f.jpeg])).toEqual([[2]]);
   h.send({ type: "result", id: h.frames[0]!.id, ms: 11.5, detections: [{ label: "person", score: 0.8, box: [0.4, 0.4, 0.6, 0.6] }, { label: "cat", score: 0.9, box: [0, 0, 1, 1] }] });
   await h.settle();
-  expect(h.signals).toEqual([{ signal: { type: "objects", at: 10_000, hits: [{ label: "person", score: 0.8 }] }, frame: { jpeg: new Uint8Array([2]), boxes: [{ label: "person", score: 0.8, box: [0.4, 0.4, 0.6, 0.6] }] } }]);
+  // 第一次看到、還沒動過的人不算進事件，但記為靜止的人
+  expect(h.signals).toEqual([{ signal: { type: "objects", at: 10_000, hits: [], stillPerson: true }, frame: { jpeg: new Uint8Array([2]), boxes: [] } }]);
   expect(h.frames.map((f) => [...f.jpeg])).toEqual([[2], [3]]);
+  h.send({ type: "result", id: h.frames[1]!.id, ms: 11.5, detections: [{ label: "person", score: 0.8, box: [0.45, 0.4, 0.65, 0.6] }] });
+  await h.settle();
+  expect(h.signals[1]).toEqual({ signal: { type: "objects", at: 10_500, hits: [{ label: "person", score: 0.8 }] }, frame: { jpeg: new Uint8Array([3]), boxes: [{ label: "person", score: 0.8, box: [0.45, 0.4, 0.65, 0.6] }] } });
   expect(h.objects.status().latencyMs).toEqual({ last: 11.5, avg: 11.5, max: 11.5 });
   h.client.end();
   await h.objects.stop();
