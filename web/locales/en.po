@@ -2682,13 +2682,13 @@ msgstr "Fix the highlighted fields"
 msgid "For example \"Downstairs\" or \"Outdoors\". The home page shows cameras in sections by group."
 msgstr "For example \"Downstairs\" or \"Outdoors\". The home page shows cameras in sections by group."
 
-#: web/pages/settings-cameras/fields.tsx
-msgid "For example 192.168.1.50"
-msgstr "For example 192.168.1.50"
-
 #: web/pages/settings-system/ConnectedApps.tsx
 msgid "For example, Home Assistant"
 msgstr "For example, Home Assistant"
+
+#: web/pages/settings-cameras/fields.tsx
+msgid "For example: 192.168.1.50"
+msgstr "For example: 192.168.1.50"
 
 #: web/pages/settings-system/ConnectedApps.tsx
 msgid "For example: Home Assistant"

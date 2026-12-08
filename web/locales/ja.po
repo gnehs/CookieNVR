@@ -334,7 +334,7 @@ msgstr "{keep, plural, other {。保存期間は#日に設定されており、�
 #: web/ui/controls.tsx
 #: web/ui/SettingRow.tsx
 msgid "{label} (custom, unit: {unit})"
-msgstr "{label}（カスタム、単位: {unit}）"
+msgstr "{label}（カスタム、単位：{unit}）"
 
 #: web/pages/status/ResourcesCard.tsx
 msgid "{label} over the last 10 minutes: average {avg}%, peak {peak}%"
@@ -807,7 +807,7 @@ msgstr "「{username}」を追加しました"
 
 #: web/server-messages/states.ts
 msgid "Added classes: {list}"
-msgstr "追加したクラス: {list}"
+msgstr "追加したクラス：{list}"
 
 #: web/pages/settings-cameras/CameraLayoutEditor.tsx
 msgid "Added group \"{groupName}\". Drag cameras into it."
@@ -1815,7 +1815,7 @@ msgstr "モデルを読み込めません。ファイルが有効な ONNX モデ
 
 #: web/server-messages/states.ts
 msgid "Couldn't parse this YAML: {detail}"
-msgstr "この YAML を解釈できません: {detail}"
+msgstr "この YAML を解釈できません：{detail}"
 
 #: web/pages/settings-cameras/form-model.ts
 msgid "Couldn't reach this camera, so nothing was saved"
@@ -2682,13 +2682,13 @@ msgstr "ハイライトされた項目を修正してください"
 msgid "For example \"Downstairs\" or \"Outdoors\". The home page shows cameras in sections by group."
 msgstr "例：「1 階」「屋外」。ホームではグループごとに区切って表示されます。"
 
-#: web/pages/settings-cameras/fields.tsx
-msgid "For example 192.168.1.50"
-msgstr "例：192.168.1.50"
-
 #: web/pages/settings-system/ConnectedApps.tsx
 msgid "For example, Home Assistant"
 msgstr "例：Home Assistant"
+
+#: web/pages/settings-cameras/fields.tsx
+msgid "For example: 192.168.1.50"
+msgstr "例：192.168.1.50"
 
 #: web/pages/settings-system/ConnectedApps.tsx
 msgid "For example: Home Assistant"
@@ -3076,7 +3076,7 @@ msgstr "サーバー内部エラー"
 
 #: web/server-messages/requests.ts
 msgid "Invalid time zone: {tz}"
-msgstr "無効なタイムゾーン: {tz}"
+msgstr "無効なタイムゾーン：{tz}"
 
 #: web/pages/settings-system/SystemPage.tsx
 msgid "iPhone finds cameras on your home network, so the CookieNVR container needs host networking (or its own LAN IP). To get motion notifications and watch away from home, you need an Apple TV, HomePod or iPad acting as a home hub; to have Apple store motion clips, you also need an iCloud+ plan with HomeKit Secure Video. This is an experimental feature, so video quality and whether recording works depend on real-world use."
@@ -3872,7 +3872,7 @@ msgstr "未学習"
 
 #: web/server-messages/states.ts
 msgid "Not trained yet: label frames for every class, then press Train"
-msgstr "未学習: 各クラスの画像にラベルを付けて「学習」を押してください"
+msgstr "未学習：各クラスの画像にラベルを付けて「学習」を押してください"
 
 #: web/pages/states/LabelBoard.tsx
 msgid "Nothing left that detection isn’t sure about"
@@ -4598,7 +4598,7 @@ msgstr "リクエスト本文はオブジェクトである必要があります
 
 #: web/pages/link/LinkPage.tsx
 msgid "Request from <0>{ip}</0>"
-msgstr "リクエスト元: <0>{ip}</0>"
+msgstr "リクエスト元：<0>{ip}</0>"
 
 #: web/server-messages/requests.ts
 msgid "Request method not supported"
@@ -5326,11 +5326,11 @@ msgstr "状態判定プロセスを起動できません"
 
 #: web/server-messages/states.ts
 msgid "The classifier couldn't start: {text}"
-msgstr "状態判定プロセスを起動できません: {text}"
+msgstr "状態判定プロセスを起動できません：{text}"
 
 #: web/server-messages/states.ts
 msgid "The classifier couldn't start: failed to load the image feature model"
-msgstr "状態判定プロセスを起動できません: 状態判定用の画像特徴モデルを読み込めませんでした"
+msgstr "状態判定プロセスを起動できません：状態判定用の画像特徴モデルを読み込めませんでした"
 
 #: web/server-messages/states.ts
 msgid "The classifier is starting"
@@ -5658,7 +5658,7 @@ msgstr "これらのカメラはすでに存在しません。録画はただち
 
 #: web/server-messages/states.ts
 msgid "These classes have no usable images: {list}"
-msgstr "次のクラスには使える画像がありません: {list}"
+msgstr "次のクラスには使える画像がありません：{list}"
 
 #: web/pages/settings-users/UsersPage.tsx
 msgid "This account can no longer sign in right away, and any API tokens it created stop working. This can't be undone."

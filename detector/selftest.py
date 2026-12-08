@@ -164,7 +164,7 @@ def main() -> int:
         if found:
             rows.extend((d.id, d.name, d, None) for d in found)
         else:
-            reason = eng.unavailable_reason(kind, p) or eng.Fallback(f"沒有偵測到{eng.KIND_NAMES[kind]}")
+            reason = eng.unavailable_reason(kind, p) or eng.Fallback(f"沒有偵測到 {eng.KIND_NAMES[kind]}")
             rows.append((kind, eng.KIND_NAMES[kind], None, reason))
     for want in expect:
         if ":" in want and not p.find(want):

@@ -2682,13 +2682,13 @@ msgstr "請修正標示的欄位"
 msgid "For example \"Downstairs\" or \"Outdoors\". The home page shows cameras in sections by group."
 msgstr "例如「一樓」「戶外」。首頁會照分區分段顯示。"
 
-#: web/pages/settings-cameras/fields.tsx
-msgid "For example 192.168.1.50"
-msgstr "例如 192.168.1.50"
-
 #: web/pages/settings-system/ConnectedApps.tsx
 msgid "For example, Home Assistant"
 msgstr "例如 Home Assistant"
+
+#: web/pages/settings-cameras/fields.tsx
+msgid "For example: 192.168.1.50"
+msgstr "例如 192.168.1.50"
 
 #: web/pages/settings-system/ConnectedApps.tsx
 msgid "For example: Home Assistant"
@@ -3746,7 +3746,7 @@ msgstr "沒有偵測到顯示卡。"
 
 #: web/server-messages/detection.ts
 msgid "No Intel graphics detected"
-msgstr "沒有偵測到Intel 內顯"
+msgstr "沒有偵測到 Intel 內顯"
 
 #: web/server-messages/detection.ts
 msgid "No Intel graphics found in the container (/dev/dri). Mount /dev/dri in the container settings"
@@ -3766,7 +3766,7 @@ msgstr "沒有動作"
 
 #: web/server-messages/detection.ts
 msgid "No Nvidia graphics card detected"
-msgstr "沒有偵測到Nvidia 顯卡"
+msgstr "沒有偵測到 Nvidia 顯卡"
 
 #: web/server-messages/detection.ts
 msgid "No Nvidia graphics card is visible in the container. Make sure the NVIDIA Container Toolkit is installed on the host, and start the container with --gpus all or runtime: nvidia"

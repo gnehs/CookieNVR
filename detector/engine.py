@@ -316,7 +316,7 @@ def resolve(requested: str, p: Probe) -> tuple[list[Device], Fallback | None]:
         found = p.of_kind(requested)
         if found:
             return [found[0], *cpu], None
-        reason = unavailable_reason(requested, p) or Fallback(f"沒有偵測到{KIND_NAMES[requested]}", "", f"detector.no{requested.capitalize()}Detected")
+        reason = unavailable_reason(requested, p) or Fallback(f"沒有偵測到 {KIND_NAMES[requested]}", "", f"detector.no{requested.capitalize()}Detected")
         return cpu, reason
     device = p.find(requested)
     if device:
@@ -511,7 +511,7 @@ def load(ort, model_path: str, requested: str, p: Probe | None = None) -> LoadRe
                 if isinstance(e, NotOnDevice):
                     fallback = Fallback(f"{e}，已改用其他裝置", err[:600], "detector.notOnDevice", e.params)
                 else:
-                    fallback = Fallback(f"{device.name}載入模型失敗，已改用其他裝置", err[:600], "detector.loadFailed", {"device": device.name})
+                    fallback = Fallback(f"{device.name} 載入模型失敗，已改用其他裝置", err[:600], "detector.loadFailed", {"device": device.name})
             continue
         attempts.append({"device": device.id, "ok": True, "ms": round((time.monotonic() - t0) * 1000), "placement": engine.placement})
         return LoadResult(engine, requested, fallback, round((time.monotonic() - started) * 1000), attempts)

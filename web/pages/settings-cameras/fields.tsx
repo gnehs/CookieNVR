@@ -112,7 +112,7 @@ export function ConnFields({ kit, existing }: { kit: FieldKit; existing: CameraD
           </p>
         </div>
         {/* 不用 inputMode="decimal"：iPhone 的數字鍵盤打不出主機名稱 */}
-        <SettingRow title={t`Camera IP address`} desc={t`We recommend reserving this address in your router.`} wide error={c.fieldError("tapoHost")} control={c.text("tapoHost", { placeholder: t`For example 192.168.1.50`, inputMode: "url" })} />
+        <SettingRow title={t`Camera IP address`} desc={t`We recommend reserving this address in your router.`} wide error={c.fieldError("tapoHost")} control={c.text("tapoHost", { placeholder: t`For example: 192.168.1.50`, inputMode: "url" })} />
         <SettingRow title={t`Camera username`} wide error={c.fieldError("tapoUser")} control={c.text("tapoUser")} />
         <SettingRow title={t`Camera password`} wide error={c.fieldError("tapoPass")} control={c.secret("tapoPass")} />
       </div>
