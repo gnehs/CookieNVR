@@ -151,7 +151,7 @@ describe.skipIf(!hasTools)("against a live RTSP camera (needs ffmpeg, ffprobe an
 });
 
 /** 推一條每 6 秒倒退 5 秒的 RTP 串流（模擬 Wi-Fi 不穩的 Tapo），用錄影指令錄 14 秒；segment 縮成 4 秒 */
-async function recordJumpingStream(timing: RecordTiming): Promise<{ wallSec: number; mediaSec: number; frames: number; squeezed: number }[]> {
+async function recordJumpingStream(timing: RecordTiming): Promise<{ whole: boolean; wallSec: number; mediaSec: number; frames: number; squeezed: number }[]> {
   const settings = await tempSettings();
   const probe = Bun.listen({ hostname: "127.0.0.1", port: 0, socket: { data() {} } });
   const port = probe.port + (probe.port % 2);
@@ -185,11 +185,13 @@ async function recordJumpingStream(timing: RecordTiming): Promise<{ wallSec: num
 
     const dir = join(settings.storagePath, "cam1");
     const files = (await Promise.all((await readdir(dir)).map(async (d) => (await readdir(join(dir, d))).map((f) => join(dir, d, f))))).flat().sort();
-    // 第一段含連線前的時間、最後一段被中斷，只看中間的
-    return files.slice(1, -1).map((f, i) => {
+    return files.map((f, i) => {
       const pts = Bun.spawnSync([realEnv.ffprobeBin, "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time", "-of", "csv=p=0", f]).stdout.toString().trim().split("\n").map(Number);
+      const next = files[i + 1];
       return {
-        wallSec: (parseSegmentPath(files[i + 2]!)!.startMs - parseSegmentPath(f)!.startMs) / 1000,
+        // 第一段含連線前的時間、最後一段被中斷，長度只有中間的能比
+        whole: i > 0 && next !== undefined,
+        wallSec: next ? (parseSegmentPath(next)!.startMs - parseSegmentPath(f)!.startMs) / 1000 : NaN,
         mediaSec: pts.at(-1)! - pts[0]!,
         frames: pts.length,
         squeezed: pts.slice(1).filter((t, j) => t - pts[j]! < 0.005).length,
@@ -207,11 +209,12 @@ describe.skipIf(!hasTools)("a stream whose timestamps jump backwards (needs ffmp
     let broken = 0;
     const segments = await recordJumpingStream({ arrival: false, onBroken: () => broken++ });
     expect(broken).toBe(1);
+    // 倒退後的影格擠在同一刻，pts 停住切不了段，擠壓的那段常拖到最後被中斷，所以每個檔都算
     expect(segments.reduce((n, s) => n + s.squeezed, 0)).toBeGreaterThan(segments.reduce((n, s) => n + s.frames, 0) / 4);
   }, 30_000);
 
   test("arrival time keeps every segment as long as the wall time its name gives", async () => {
-    const segments = await recordJumpingStream({ arrival: true });
+    const segments = (await recordJumpingStream({ arrival: true })).filter((s) => s.whole);
     expect(segments.length).toBeGreaterThanOrEqual(2);
     for (const s of segments) {
       // 忙碌的機器上偶爾兩個封包同時送達、時間幾乎相同；壞掉時是成批的四分之一以上
