@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { rm } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
+import { join } from "node:path";
 import { openDb } from "../db.ts";
 import { createIndexer } from "./indexer.ts";
 import { allSegments } from "./store.ts";
@@ -93,4 +94,32 @@ test("files that are not segments are ignored", async () => {
   await Bun.write(path.replace(".mp4", ".txt"), "x");
   await indexer.reconcile(T0);
   expect(rows(db).length).toBe(1);
+});
+
+test("empty directories of the coming days do not make the file being written look finished", async () => {
+  const settings = await tempSettings();
+  const db = openDb(":memory:");
+  const indexer = createIndexer({ db, settings: () => settings });
+  const midnight = Date.UTC(2026, 10, 19);
+  await writeSegment(settings, "cam1", midnight - 30_000, 10, midnight + 5_000);
+  for (const day of ["20261119", "20261120"]) await mkdir(join(settings.storagePath, "cam1", day), { recursive: true });
+  await indexer.scanOnce(midnight + 6_000);
+  expect(rows(db).map((s) => s.endMs)).toEqual([null]);
+  await indexer.reconcile(midnight + 6_000);
+  expect(rows(db).map((s) => s.endMs)).toEqual([null]);
+});
+
+test("a file that disappears and comes back after its row was dropped is indexed again", async () => {
+  const settings = await tempSettings();
+  const db = openDb(":memory:");
+  const indexer = createIndexer({ db, settings: () => settings });
+  const first = await writeSegment(settings, "cam1", T0, 10, T0 + 59_000);
+  await writeSegment(settings, "cam1", T0 + 60_000, 10, T0 + 61_000);
+  await indexer.scanOnce(T0 + 62_000);
+  await rm(first);
+  await indexer.reconcile(T0 + 63_000);
+  expect(rows(db)).toHaveLength(1);
+  await writeSegment(settings, "cam1", T0, 25, T0 + 58_000);
+  await indexer.scanOnce(T0 + 64_000);
+  expect(rows(db)[0]).toMatchObject({ path: first, endMs: T0 + 58_000, size: 25 });
 });
