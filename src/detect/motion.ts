@@ -58,24 +58,21 @@ export function rasterizeMasks(masks: MaskPolygon[], w = FRAME_W, h = FRAME_H): 
   return out;
 }
 
-/** 3×3 平均模糊；邊緣只取畫面內的鄰居 */
+/** 3×3 平均模糊；邊緣只取畫面內的鄰居。先加總每一欄的三列，再沿著列滑動，每個像素只加減各一次 */
 export function blur3x3(src: Uint8Array, dst: Float32Array, w = FRAME_W, h = FRAME_H): void {
+  const columns = new Int32Array(w);
   for (let y = 0; y < h; y++) {
-    const y0 = y > 0 ? y - 1 : y;
-    const y1 = y < h - 1 ? y + 1 : y;
+    const row = y * w;
+    const above = y > 0 ? row - w : -1;
+    const below = y < h - 1 ? row + w : -1;
+    const rows = 1 + (above >= 0 ? 1 : 0) + (below >= 0 ? 1 : 0);
+    for (let x = 0; x < w; x++) columns[x] = src[row + x]! + (above >= 0 ? src[above + x]! : 0) + (below >= 0 ? src[below + x]! : 0);
+    let sum = columns[0]!;
     for (let x = 0; x < w; x++) {
-      const x0 = x > 0 ? x - 1 : x;
-      const x1 = x < w - 1 ? x + 1 : x;
-      let sum = 0;
-      let n = 0;
-      for (let yy = y0; yy <= y1; yy++) {
-        const row = yy * w;
-        for (let xx = x0; xx <= x1; xx++) {
-          sum += src[row + xx]!;
-          n++;
-        }
-      }
-      dst[y * w + x] = sum / n;
+      const right = x < w - 1;
+      if (right) sum += columns[x + 1]!;
+      if (x > 1) sum -= columns[x - 2]!;
+      dst[row + x] = sum / (rows * (1 + (x > 0 ? 1 : 0) + (right ? 1 : 0)));
     }
   }
 }
@@ -88,16 +85,18 @@ export function scoreFrame(frame: Float32Array, background: Float32Array, mask: 
     const yEnd = Math.min(h, by + BLOCK);
     for (let bx = 0; bx < w; bx += BLOCK) {
       const xEnd = Math.min(w, bx + BLOCK);
-      let pixels = 0;
-      let open = 0;
+      const pixels = (yEnd - by) * (xEnd - bx);
+      let open = pixels;
       let changed = 0;
       for (let y = by; y < yEnd; y++) {
-        for (let x = bx; x < xEnd; x++) {
-          const i = y * w + x;
-          pixels++;
-          if (mask && mask[i]) continue;
-          open++;
-          if (Math.abs(frame[i]! - background[i]!) > threshold) changed++;
+        const end = y * w + xEnd;
+        for (let i = y * w + bx; i < end; i++) {
+          if (mask !== null && mask[i] !== 0) {
+            open--;
+            continue;
+          }
+          const d = frame[i]! - background[i]!;
+          if (d > threshold || -d > threshold) changed++;
         }
       }
       if (open < pixels * BLOCK_MIN_ELIGIBLE) continue;

@@ -27,6 +27,13 @@ test("JPEGs are cut at SOI and EOI across chunks", () => {
   expect(out.map((x) => [...x])).toEqual([j1, j2]);
 });
 
+test("JPEG 的開頭與結尾標記剛好被切在兩塊之間也接得起來", () => {
+  const j = [0xff, 0xd8, 1, 0xff, 0, 2, 0xff, 0xd9];
+  const s = new JpegSplitter();
+  const out = [...[9, 9, ...j, ...j]].flatMap((b) => s.push(new Uint8Array([b])));
+  expect(out.map((x) => [...x])).toEqual([j, j]);
+});
+
 const base = {
   name: "前門",
   enabled: true,

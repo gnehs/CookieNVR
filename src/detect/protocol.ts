@@ -61,30 +61,42 @@ export interface FrameResult {
 
 export type WorkerMsg = { kind: "frame"; result: FrameResult } | { kind: "jpeg"; at: number; bytes: Uint8Array };
 
+const SOI = Buffer.from([0xff, 0xd8]);
+const EOI = Buffer.from([0xff, 0xd9]);
+
 /** 從 image2pipe 的 MJPEG 流切出完整的 JPEG（SOI 到 EOI；ffmpeg 不嵌縮圖，EOI 不會出現在中間） */
 export class JpegSplitter {
   private buf = new Uint8Array(0);
+  /** buf 開頭已經找過、確定沒有 EOI 的長度，下一塊來時不必重找 */
+  private searched = 0;
 
   push(chunk: Uint8Array): Uint8Array[] {
-    const merged = new Uint8Array(this.buf.length + chunk.length);
+    const merged = Buffer.allocUnsafeSlow(this.buf.length + chunk.length);
     merged.set(this.buf);
     merged.set(chunk, this.buf.length);
     const out: Uint8Array[] = [];
-    let start = -1;
-    let i = 0;
-    let consumed = 0;
-    for (; i + 1 < merged.length; i++) {
-      if (merged[i] !== 0xff) continue;
-      const m = merged[i + 1];
-      if (m === 0xd8 && start < 0) start = i;
-      else if (m === 0xd9 && start >= 0) {
-        out.push(merged.slice(start, i + 2));
-        consumed = i + 2;
-        start = -1;
-        i++;
+    let at = 0;
+    let searched = this.searched;
+    for (;;) {
+      const start = merged.indexOf(SOI, at);
+      if (start < 0) {
+        // 結尾的 0xff 可能是下一個 SOI 的前半
+        at = merged.length - (merged.at(-1) === 0xff && merged.length > at ? 1 : 0);
+        searched = 0;
+        break;
       }
+      const end = merged.indexOf(EOI, Math.max(start + 2, searched));
+      at = start;
+      if (end < 0) {
+        searched = Math.max(2, merged.length - start - 1);
+        break;
+      }
+      out.push(new Uint8Array(merged.subarray(start, end + 2)));
+      at = end + 2;
+      searched = 0;
     }
-    this.buf = merged.slice(start >= 0 ? start : consumed);
+    this.buf = new Uint8Array(merged.subarray(at));
+    this.searched = searched;
     return out;
   }
 }
