@@ -145,6 +145,19 @@ const MIGRATIONS: string[] = [
   );
   CREATE INDEX detect_samples_camera_at ON detect_samples (camera_id, at_ms);
   `,
+  // 錄影一年到頭每分鐘每台多一列，查詢不能跟著歷史長度變慢：
+  // - *_duration：最長一筆的長度。起訖有交集的查詢靠它推出開始時間的下限，不必從最早的一筆掃起
+  // - segments_camera_start 帶上 end_ms、size：有錄影的日子與用量只讀索引
+  // - *_end：進行中（end_ms IS NULL）的與過期的；segments_start：空間不足時由舊到新刪
+  `
+  DROP INDEX segments_camera_start;
+  CREATE INDEX segments_camera_start ON segments (camera_id, start_ms, end_ms, size);
+  CREATE INDEX segments_camera_duration ON segments (camera_id, end_ms - start_ms);
+  CREATE INDEX segments_end ON segments (end_ms, camera_id, start_ms);
+  CREATE INDEX segments_start ON segments (start_ms);
+  CREATE INDEX events_duration ON events (end_ms - start_ms);
+  CREATE INDEX events_end ON events (end_ms);
+  `,
 ];
 
 /** 開啟資料庫並升級到最新 schema。測試可傳 ":memory:"。 */

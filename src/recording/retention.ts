@@ -6,7 +6,7 @@ import { EVENT_BUFFER_MS, type Settings } from "../types.ts";
 import { thumbPath } from "../events/paths.ts";
 import { deleteEventRow, expiredEventIds } from "../events/store.ts";
 import { DAY_MS, dayKey, isDayKey } from "./layout.ts";
-import { deleteSegment, retentionCandidates } from "./store.ts";
+import { deleteSegment, expiredSegments, oldestSegments, type StoredFile } from "./store.ts";
 
 export type FreeBytes = (path: string) => Promise<number>;
 
@@ -42,28 +42,28 @@ export function createRetention(deps: {
   return {
     async runOnce(now) {
       const { storagePath, retention } = deps.settings();
-      const candidates = retentionCandidates(db, now, EVENT_BUFFER_MS);
-      const doomed = new Set(
-        candidates.filter((c) => {
-          const days = c.nearEvent ? retention.eventDays : retention.continuousDays;
-          return c.endMs < now - days * DAY_MS;
-        }),
-      );
+      const expiredFiles = expiredSegments(db, now, EVENT_BUFFER_MS, {
+        eventCutoff: now - retention.eventDays * DAY_MS,
+        continuousCutoff: now - retention.continuousDays * DAY_MS,
+      });
+      const doomed = new Map<number, StoredFile>(expiredFiles.map((f) => [f.id, f]));
 
       // Only segments on the recording disk free space there; ones left under an old storagePath on
       // another disk wait for their age limit. Deleting the age-expired segments frees space too.
       const onRecordingDisk = sameDiskAs(resolve(storagePath), dev);
       let deficit = retention.minFreeBytes - (await freeBytes(resolve(storagePath)));
-      for (const c of doomed) if (onRecordingDisk(c.path)) deficit -= c.size;
-      for (const c of candidates) {
-        if (deficit <= 0) break;
-        if (doomed.has(c) || !onRecordingDisk(c.path)) continue;
-        doomed.add(c);
-        deficit -= c.size;
+      for (const f of doomed.values()) if (onRecordingDisk(f.path)) deficit -= f.size;
+      if (deficit > 0) {
+        for (const f of oldestSegments(db)) {
+          if (doomed.has(f.id) || !onRecordingDisk(f.path)) continue;
+          doomed.set(f.id, f);
+          deficit -= f.size;
+          if (deficit <= 0) break;
+        }
       }
 
       let freedBytes = 0;
-      for (const c of doomed) {
+      for (const c of doomed.values()) {
         await rm(c.path, { force: true });
         deleteSegment(db, c.id);
         freedBytes += c.size;

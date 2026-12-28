@@ -55,9 +55,17 @@ const toDto = (r: EventRow): EventDto => ({
 
 const COLUMNS = "id, camera_id, source, start_ms, end_ms, score, labels, has_thumb, thumb_boxes";
 
-/** 事件的 labels 含任一指定類別；null = 不篩選 */
-const LABEL_MATCH = `(?L IS NULL OR EXISTS (SELECT 1 FROM json_each(labels) WHERE value IN (SELECT value FROM json_each(?L))))`;
-const labelsParam = (labels: string[] | null) => (labels && labels.length ? JSON.stringify(labels) : null);
+/** 事件的 labels 含任一指定類別（參數是 JSON 陣列） */
+const LABEL_MATCH = "EXISTS (SELECT 1 FROM json_each(labels) WHERE value IN (SELECT value FROM json_each($labels)))";
+
+/** 沒有篩選的條件直接不寫進 SQL：寫成「參數是 NULL 或相等」會讓 SQLite 用不到攝影機的索引 */
+function filters(q: { cameraId: CameraId | null; labels: string[] | null }): { sql: string; params: Record<string, string> } {
+  const labels = q.labels?.length ? JSON.stringify(q.labels) : null;
+  return {
+    sql: `${q.cameraId === null ? "" : " AND camera_id = $camera"}${labels === null ? "" : ` AND ${LABEL_MATCH}`}`,
+    params: { ...(q.cameraId === null ? {} : { camera: q.cameraId }), ...(labels === null ? {} : { labels }) },
+  };
+}
 
 export interface EventQuery {
   cameraId: CameraId | null;
@@ -68,25 +76,28 @@ export interface EventQuery {
   limit: number;
 }
 
+/** 已結束的事件若和範圍有交集，開始時間不會早於 startMs 減去最長的一筆，所以不必從最早的事件掃起 */
 export function queryEvents(db: Database, q: EventQuery): EventDto[] {
+  const f = filters(q);
   const rows = db
     .query(
       `SELECT ${COLUMNS} FROM events
-       WHERE (?1 IS NULL OR camera_id = ?1) AND start_ms < ?2 AND (end_ms IS NULL OR end_ms > ?3) AND ${LABEL_MATCH.replaceAll("?L", "?5")}
+       WHERE start_ms < $end AND end_ms > $start AND start_ms > $start - (SELECT MAX(end_ms - start_ms) FROM events)${f.sql}
+       UNION ALL
+       SELECT ${COLUMNS} FROM events WHERE end_ms IS NULL AND start_ms < $end${f.sql}
        ORDER BY start_ms, id
-       LIMIT ?4`,
+       LIMIT $limit`,
     )
-    .all(q.cameraId, q.endMs, q.startMs, q.limit, labelsParam(q.labels)) as EventRow[];
+    .all({ ...f.params, start: q.startMs, end: q.endMs, limit: q.limit }) as EventRow[];
   return rows.map(toDto);
 }
 
 /** 開始時間早於 before 的事件，由新到舊（事件頁翻頁用） */
 export function eventsBefore(db: Database, q: { cameraId: CameraId | null; labels: string[] | null; before: number; limit: number }): EventDto[] {
+  const f = filters(q);
   const rows = db
-    .query(
-      `SELECT ${COLUMNS} FROM events WHERE (?1 IS NULL OR camera_id = ?1) AND start_ms < ?2 AND ${LABEL_MATCH.replaceAll("?L", "?4")} ORDER BY start_ms DESC, id DESC LIMIT ?3`,
-    )
-    .all(q.cameraId, q.before, q.limit, labelsParam(q.labels)) as EventRow[];
+    .query(`SELECT ${COLUMNS} FROM events WHERE start_ms < $before${f.sql} ORDER BY start_ms DESC, id DESC LIMIT $limit`)
+    .all({ ...f.params, before: q.before, limit: q.limit }) as EventRow[];
   return rows.map(toDto);
 }
 
