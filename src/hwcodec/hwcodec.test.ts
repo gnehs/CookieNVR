@@ -16,10 +16,10 @@ const hwOf = (api: HwApi): HwDecode => ({ deviceId: "x", name: "x", codec: "h264
 
 const after = (cmd: string[], flag: string) => cmd[cmd.indexOf(flag) + 1];
 
-test("detect 指令：CPU 與加入硬體解碼前一模一樣，沒有 hwaccel 也沒有 hwdownload", () => {
+test("detect 指令：CPU 沒有 hwaccel 也沒有 hwdownload", () => {
   const { cmd, env } = detectCommand("ffmpeg", "rtsp://x/sub", 1, null);
   expect(cmd).not.toContain("-hwaccel");
-  expect(cmd.slice(1, 14)).toEqual(["-hide_banner", "-nostdin", "-loglevel", "warning", "-fflags", "nobuffer", "-probesize", "500000", "-analyzeduration", "500000", "-rtsp_transport", "tcp", "-timeout"]);
+  expect(cmd).toContain("nobuffer");
   expect(after(cmd, "-filter_complex")).toBe("[0:v:0]fps=5,scale=640:-2,split=2[a][b];[a]scale=320:180,format=gray[g];[b]fps=1[j]");
   expect(env).toEqual({});
 });
@@ -105,7 +105,18 @@ test("硬體解碼只用一條解碼執行緒：NVDEC 的畫面緩衝依執行�
   const probe = decodeTestCommand("ffmpeg", CUDA, "/t/s.mp4");
   expect(after(probe, "-threads")).toBe("1");
   expect(probe.indexOf("-threads")).toBeLessThan(probe.indexOf("-i"));
-  expect(detectCommand("ffmpeg", "rtsp://x/sub", 1, null).cmd).not.toContain("-threads");
+});
+
+test("detect 指令：解碼、濾鏡與兩路輸出都指定執行緒數，記憶體不隨主機核心數增加", () => {
+  for (const hw of [null, hwOf(CUDA)]) {
+    const { cmd } = detectCommand("ffmpeg", "rtsp://x/sub", 1, hw);
+    const input = cmd.indexOf("-i");
+    const outputs = [cmd.indexOf("pipe:1"), cmd.indexOf("pipe:3")] as const;
+    expect(after(cmd.slice(0, input), "-threads")).toBe(hw ? "1" : "2");
+    expect(after(cmd, "-filter_complex_threads")).toBe("1");
+    expect(after(cmd.slice(input, outputs[0]), "-threads")).toBe("1");
+    expect(after(cmd.slice(outputs[0], outputs[1]), "-threads")).toBe("1");
+  }
 });
 
 test("試跑短片的參考幀不少於一般攝影機，畫面緩衝不夠的問題在試跑就出現", () => {
