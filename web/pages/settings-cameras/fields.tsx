@@ -6,7 +6,7 @@ import { CopyButton } from "../../ui/Button.tsx";
 import { Segmented, Switch, Tiles } from "../../ui/controls.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { SettingRow, SettingsDisclosure, type RowA11y } from "../../ui/SettingRow.tsx";
-import { connAdvancedOpen, connAdvancedSummary, invalidFields, type Draft, type FieldKey, type FlagKey, type FormError, type TextKey } from "./form-model.ts";
+import { connAdvancedOpen, connAdvancedSummary, invalidFields, lensChecks, withLens, type Draft, type FieldKey, type FlagKey, type FormError, type TextKey } from "./form-model.ts";
 
 /** 新增頁與編輯頁的對話框共用的欄位：draft 是目前的值，set 改值，error 決定哪些欄位標紅 */
 export interface FieldKit {
@@ -86,6 +86,7 @@ export function ConnFields({ kit, existing }: { kit: FieldKit; existing: CameraD
   const c = controls(kit);
   const { draft, set } = kit;
   const rtsp = draft.type === "rtsp";
+  const lenses = lensChecks(draft);
   return (
     <>
       <div className="set-block">
@@ -115,24 +116,26 @@ export function ConnFields({ kit, existing }: { kit: FieldKit; existing: CameraD
         <SettingRow title={t`Camera IP address`} desc={t`We recommend reserving this address in your router.`} wide error={c.fieldError("tapoHost")} control={c.text("tapoHost", { placeholder: t`For example: 192.168.1.50`, inputMode: "url" })} />
         <SettingRow title={t`Camera username`} wide error={c.fieldError("tapoUser")} control={c.text("tapoUser")} />
         <SettingRow title={t`Camera password`} wide error={c.fieldError("tapoPass")} control={c.secret("tapoPass")} />
-        <SettingRow
-          title={t`Lens`}
-          desc={t`Dual-lens models such as the C545D have a fixed wide-angle lens and a telephoto lens that turns. Each one is its own camera.`}
-          wide
-          control={
-            <Segmented
-              label={t`Lens`}
-              options={[
-                { value: "single", label: t({ context: "camera lens", message: "Single" }) },
-                { value: "wide", label: t({ context: "camera lens", message: "Wide" }) },
-                { value: "tele", label: t({ context: "camera lens", message: "Telephoto" }) },
-                ...(existing ? [] : [{ value: "both" as const, label: t({ context: "camera lens", message: "Both" }) }]),
-              ]}
-              value={draft.tapoLens}
-              onChange={(tapoLens) => set({ tapoLens })}
-            />
-          }
-        />
+        {existing ? null : (
+          <SettingRow
+            title={t`Lens`}
+            desc={t`For dual-lens models such as the C545D, check both. Each lens becomes its own camera.`}
+            wide
+            control={
+              <div className="obj-labels" role="group" aria-label={t`Lens`}>
+                {(["main", "tele"] as const).map((lens) => (
+                  <label key={lens} className="obj-label">
+                    <input type="checkbox" name={`lens-${lens}`} checked={lenses[lens]} disabled={lenses[lens] && !(lenses.main && lenses.tele)} onChange={(e) => set(withLens(draft, lens, e.currentTarget.checked))} />
+                    <span>
+                      <Icon name="check" size={15} />
+                      {lens === "main" ? t`Main (wide-angle)` : t`Telephoto`}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            }
+          />
+        )}
       </div>
       <div className="set-rows" hidden={!rtsp}>
         <SettingRow title={t`Stream URL`} desc={t`Starts with rtsp://, usually found in the camera's manual or app. You can put the username and password in the URL.`} wide error={c.fieldError("mainUrl")} control={c.url("mainUrl", t`rtsp://username:password@192.168.1.60:554/stream1`)} />

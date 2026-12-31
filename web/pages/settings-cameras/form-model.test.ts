@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { msg } from "../../../src/messages/index.ts";
 import type { CameraConfig } from "../../../src/types.ts";
-import { configsToAdd, connKey, detectSummary, draftOf, editReducer, errorCard, invalidFields, markWide, planSave, probeFailure, sectionChanged, teleDraftOf, validate, type SectionEdit, type SectionKey } from "./form-model.ts";
+import { configsToAdd, connKey, detectSummary, draftOf, editReducer, errorCard, invalidFields, lensChecks, markWide, planSave, probeFailure, sectionChanged, teleDraftOf, validate, withLens, type SectionEdit, type SectionKey } from "./form-model.ts";
 
 const rtsp: CameraConfig = {
   name: "前門",
@@ -158,9 +158,14 @@ describe("Tapo lens", () => {
     expect(markWide(main, { teleLens: false })).toEqual(main);
   });
 
-  test("switching the lens needs a new connection test, except single to wide", () => {
-    expect(planSave(editing("conn", main, { tapoLens: "wide" }), main, undefined)).toMatchObject({ test: null, config: { connection: { lens: "wide" } } });
-    expect(planSave(editing("conn", main, { tapoLens: "tele" }), main, undefined)).toMatchObject({ test: { lens: "tele" } });
+  test("the two checkboxes pick the lens, and the last one stays checked", () => {
+    const start = { tapoLens: "single" } as const;
+    expect(lensChecks(start)).toEqual({ main: true, tele: false });
+    const both = withLens(start, "tele", true);
+    expect(both.tapoLens).toBe("both");
+    expect(withLens(both, "main", false).tapoLens).toBe("tele");
+    expect(withLens(both, "tele", false).tapoLens).toBe("single");
+    expect(withLens(start, "main", false).tapoLens).toBe("single");
   });
 });
 

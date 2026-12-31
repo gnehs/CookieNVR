@@ -37,7 +37,7 @@ export function explainProbe(failure: { errorMsg: Msg; stream: "main" | "sub" },
     case "probe.forbidden":
       return say("credentials", t`This account isn't allowed to view the video. Check the account's permissions in the camera's settings.`);
     case "probe.notFound":
-      if (conn.lens === "tele") return say("host", t`This camera doesn't have a telephoto lens. Choose "Single" under "Lens".`);
+      if (conn.lens === "tele") return say("host", t`This camera doesn't have a telephoto lens.`);
       return say(
         hostOrUrl,
         tapo ? t`The camera says it can't find a video stream. Make sure this is a Tapo camera.` : t`Stream not found. Check that the path at the end of the URL (for example /stream1) is correct.`,

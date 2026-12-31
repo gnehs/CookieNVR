@@ -14,7 +14,7 @@ export interface Fields {
   tapoHost: string;
   tapoUser: string;
   tapoPass: string;
-  /** both 只在新增時能選：一次加成兩台，見 configsToAdd */
+  /** 新增時由兩個勾選框決定，見 withLens；both 會加成兩台，見 configsToAdd。編輯時照原本的，不能改 */
   tapoLens: "single" | TapoLens | "both";
   mainUrl: string;
   subUrl: string;
@@ -68,7 +68,16 @@ export function teleDraftOf(c: CameraConfig): Draft {
 
 const teleName = (name: string) => t`${name} telephoto`;
 
-/** 新增時要建立的攝影機，依序測試與儲存：選「兩顆都加」是廣角與望遠各一台，其他情況就是一台 */
+/** 主鏡頭與望遠鏡頭兩個勾選框的狀態；最後一個勾選的不能取消，至少要加一顆 */
+export const lensChecks = ({ tapoLens }: Pick<Draft, "tapoLens">) => ({ main: tapoLens !== "tele", tele: tapoLens === "tele" || tapoLens === "both" });
+
+export function withLens(d: Pick<Draft, "tapoLens">, lens: "main" | "tele", on: boolean): Pick<Draft, "tapoLens"> {
+  const next = { ...lensChecks(d), [lens]: on };
+  if (!next.main && !next.tele) return { tapoLens: d.tapoLens };
+  return { tapoLens: next.main ? (next.tele ? "both" : "single") : "tele" };
+}
+
+/** 新增時要建立的攝影機，依序測試與儲存：兩顆都勾是廣角與望遠各一台，其他情況就是一台 */
 export function configsToAdd(d: Draft, config: CameraConfig): CameraConfig[] {
   const { connection } = config;
   if (connection.type !== "tapo" || d.tapoLens !== "both") return [config];
@@ -245,12 +254,6 @@ export function editReducer(s: SectionEdit | null, a: EditAction): SectionEdit |
   }
 }
 
-/** 連線改過才要重測；單鏡頭與廣角讀的是同一組串流，只在這兩者之間切換不用測 */
-export function needsTest(key: SectionKey, d: Draft, saved: Draft): boolean {
-  const source = (x: Draft) => connKey({ ...x, tapoLens: x.tapoLens === "wide" ? "single" : x.tapoLens });
-  return key === "conn" && source(d) !== source(saved);
-}
-
 /**
  * 儲存一個區塊：把它的欄位換進「現在」的設定（不是打開對話框時的那份，期間別處改的不會被蓋掉）再檢查。
  * test 是連線改過、存檔前要先測的連線；沒改連線時是 null。
@@ -260,7 +263,7 @@ export function planSave(edit: SectionEdit, current: CameraConfig, homekit: Came
   const merged = withSection(base, edit.draft, edit.key);
   const r = validate(merged, current, homekit);
   if ("error" in r) return r;
-  return { config: r.config, test: needsTest(edit.key, merged, base) ? r.conn : null };
+  return { config: r.config, test: edit.key === "conn" && connKey(merged) !== connKey(base) ? r.conn : null };
 }
 
 /** 網址裡的主機名稱，不含帳密與路徑 */

@@ -20,7 +20,7 @@ import { toast } from "../../ui/toast.tsx";
 import { useRetained } from "../../ui/use-retained.ts";
 import { SettingsSubpage } from "../settings/SettingsLayout.tsx";
 import { BasicFields, ConnFields, RecFields, useFocusError, type FieldKit } from "./fields.tsx";
-import { basicSummary, connSummary, DEFAULT_PTZ, detectSummary, draftOf, editReducer, needsTest, planSave, probeFailure, recSummary, sectionChanged, type Draft, type SectionEdit, type SectionKey } from "./form-model.ts";
+import { basicSummary, connKey, connSummary, DEFAULT_PTZ, detectSummary, draftOf, editReducer, markWide, planSave, probeFailure, recSummary, sectionChanged, type Draft, type SectionEdit, type SectionKey } from "./form-model.ts";
 import { HomekitSection, homekitQuery, homekitSummary } from "./HomekitSection.tsx";
 import { PtzPrefsField, ptzSummary } from "./PtzPrefs.tsx";
 import { sensorsOf, StatesSection, statesSummary } from "./StatesSection.tsx";
@@ -137,13 +137,15 @@ export function CameraEditPage({ camera }: { camera: CameraDto }) {
     const plan = planSave(edit, camera.config, homekit ? { enabled: homekit.enabled } : camera.config.homekit);
     if ("error" in plan) return dispatch({ type: "fail", error: plan.error });
     dispatch({ type: "submit", status: plan.test ? "testing" : "saving" });
+    let { config } = plan;
     try {
       if (plan.test) {
         const probe = await api.testCamera(plan.test);
         if (!probe.ok) return dispatch({ type: "fail", error: probeFailure(plan.test, probe) });
+        config = markWide(config, probe);
         dispatch({ type: "submit", status: "saving" });
       }
-      const cam = await api.updateCamera(camera.id, plan.config);
+      const cam = await api.updateCamera(camera.id, config);
       putItem(qc, camerasQuery, cam);
       void qc.invalidateQueries({ queryKey: systemQuery.queryKey });
       dispatch({ type: "close" });
@@ -161,13 +163,13 @@ export function CameraEditPage({ camera }: { camera: CameraDto }) {
   const busy = edit !== null && edit.status !== "editing";
   const dirty = edit !== null && sectionChanged(edit.key, edit.draft, edit.start);
   // 連線改過時按鈕寫「測試並儲存」，讓人知道會先連一次
-  const testFirst = edit !== null && needsTest(edit.key, edit.draft, current);
+  const needsTest = edit?.key === "conn" && connKey(edit.draft) !== connKey(current);
   const footer = edit ? (
     <>
       <FormStatus error={edit.error} />
       <DialogClose disabled={busy}>{t`Cancel`}</DialogClose>
       <Button variant="primary" busy={busy} disabled={!dirty} onClick={() => void save()}>
-        <span>{busy ? (edit.status === "testing" ? t`Testing connection…` : t`Saving…`) : testFirst ? t`Test and save` : t`Save`}</span>
+        <span>{busy ? (edit.status === "testing" ? t`Testing connection…` : t`Saving…`) : needsTest ? t`Test and save` : t`Save`}</span>
       </Button>
     </>
   ) : null;
