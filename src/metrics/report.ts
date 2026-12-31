@@ -36,7 +36,7 @@ export function metricsReport(d: MetricsDiagnostics): string[] {
       historyLine(m.history),
     );
     if (m.usage) {
-      lines.push("- 各類工作（CPU 以全部可用核心為 100%；記憶體是常駐記憶體 RSS 加總，含子程序）：");
+      lines.push("- 各類工作（CPU 以全部可用核心為 100%；記憶體含子程序，Linux 是 PSS：共用的函式庫由使用它的程序均分；其他平台是 RSS）：");
       for (const u of m.usage) if (u.cpuPct > 0 || u.memBytes > 0) lines.push(`    - ${u.category}：CPU ${pct(u.cpuPct)}，記憶體 ${size(u.memBytes)}`);
       if (m.other) lines.push(`    - 其他（不屬於 CookieNVR 的程式、核心與檔案快取）：CPU ${pct(m.other.cpuPct)}，記憶體 ${size(m.other.memBytes)}`);
     }

@@ -92,7 +92,7 @@ export function attribute(
     const delta = was === undefined ? p.cpuSec : Math.max(0, p.cpuSec - was);
     const a = acc.get(who) ?? { cpuSec: 0, mem: 0, n: 0 };
     a.cpuSec += delta;
-    a.mem += p.rssBytes;
+    a.mem += p.memBytes;
     a.n++;
     acc.set(who, a);
   }

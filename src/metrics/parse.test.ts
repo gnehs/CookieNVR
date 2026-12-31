@@ -68,11 +68,11 @@ describe("/proc", () => {
     const p = parsePidStat(await fixture("linux-pid-stat.txt"), 4096)!;
     expect(p.pid).toBe(1);
     expect(p.ppid).toBe(0);
-    expect(p.rssBytes).toBe(320 * 4096);
+    expect(p.memBytes).toBe(320 * 4096);
   });
   test("pid stat with spaces and parens in the command name", () => {
     const line = "42 (my (odd) proc) S 7 42 42 0 -1 0 0 0 0 0 250 50 0 0 20 0 1 0 100 1000 99 0";
-    expect(parsePidStat(line, 4096)).toEqual({ pid: 42, ppid: 7, cpuSec: 3, rssBytes: 99 * 4096 });
+    expect(parsePidStat(line, 4096)).toEqual({ pid: 42, ppid: 7, cpuSec: 3, memBytes: 99 * 4096 });
     expect(parsePidStat("nonsense", 4096)).toBeNull();
   });
 });
@@ -88,7 +88,7 @@ describe("macOS", () => {
   test("ps from the dev machine", async () => {
     const list = parsePsCpu(await fixture("macos-ps.txt"));
     expect(list.length).toBeGreaterThan(30);
-    expect(list.every((p) => p.cpuSec >= 0 && p.rssBytes >= 0)).toBe(true);
+    expect(list.every((p) => p.cpuSec >= 0 && p.memBytes >= 0)).toBe(true);
   });
   test("vm_stat from the dev machine", async () => {
     const v = parseVmStat(await fixture("macos-vm_stat.txt"))!;

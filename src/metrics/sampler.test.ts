@@ -70,6 +70,20 @@ test("watching turns on per-process usage and GPU probes; no GPU reads as none",
   expect((await m.read({ watch: false })).usage).toBeNull();
 });
 
+test("libraries shared between processes are not counted once per process: PSS wins over RSS where it is readable", async () => {
+  let t = 1_000_000;
+  const { io, files } = container();
+  files["/proc/7/smaps_rollup"] = "aaaa-ffff ---p 00000000 00:00 0 [rollup]\nRss:              204800 kB\nPss:               20000 kB\nPss_Dirty:         18000 kB\n";
+  const m = createMetrics({ io, targets: () => [{ id: "record:cam1", kind: "record", pid: 7 }], selfPid: 1, now: () => t });
+  await m.read({ watch: true });
+  t += 5_000;
+  await m.sample();
+  const usage = (await m.read({ watch: true })).usage!;
+  expect(usage.find((u) => u.category === "record")!.memBytes).toBe(20_000 * 1024);
+  // no smaps_rollup for the main process: resident memory
+  expect(usage.find((u) => u.category === "system")!.memBytes).toBe(25600 * 4096);
+});
+
 test("history keeps the last 10 minutes", async () => {
   let t = 0;
   const { io } = container();

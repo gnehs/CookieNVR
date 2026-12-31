@@ -94,7 +94,8 @@ export interface ProcSample {
   ppid: number;
   /** user + system CPU time so far */
   cpuSec: number;
-  rssBytes: number;
+  /** share of physical memory: PSS where the kernel gives it (see `listProcSamples`), else resident memory */
+  memBytes: number;
 }
 
 /** Linux's USER_HZ, the unit of utime/stime in /proc/<pid>/stat; fixed at 100 in the kernel ABI. */
@@ -115,7 +116,13 @@ export function parsePidStat(text: string, pageSize: number): ProcSample | null 
   const stime = num(f[12]);
   const rss = num(f[21]);
   if (ppid === null || utime === null || stime === null || rss === null) return null;
-  return { pid, ppid, cpuSec: (utime + stime) / CLOCK_TICKS, rssBytes: rss * pageSize };
+  return { pid, ppid, cpuSec: (utime + stime) / CLOCK_TICKS, memBytes: rss * pageSize };
+}
+
+/** The `Pss:` line of `/proc/<pid>/smaps_rollup`, in bytes. */
+export function parsePss(text: string): number | null {
+  const kb = /^Pss:\s*(\d+)\s*kB/m.exec(text)?.[1];
+  return kb === undefined ? null : Number(kb) * 1024;
 }
 
 /** `ps` cumulative CPU time: macOS prints "MMM:SS.ss", procps prints "[DD-]HH:MM:SS". */
@@ -135,7 +142,7 @@ export function parsePsCpu(text: string): ProcSample[] {
   for (const line of text.split("\n")) {
     const m = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s*$/.exec(line);
     const cpu = m ? parsePsTime(m[4]!) : null;
-    if (m && cpu !== null) out.push({ pid: Number(m[1]), ppid: Number(m[2]), cpuSec: cpu, rssBytes: Number(m[3]) * 1024 });
+    if (m && cpu !== null) out.push({ pid: Number(m[1]), ppid: Number(m[2]), cpuSec: cpu, memBytes: Number(m[3]) * 1024 });
   }
   return out;
 }

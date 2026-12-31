@@ -11,6 +11,7 @@ import {
   parseMemoryMax,
   parsePidStat,
   parsePsCpu,
+  parsePss,
   parseSelfCgroup,
   parseVmStat,
   type ProcSample,
@@ -139,7 +140,12 @@ export async function readMemory(io: MetricsIo, src: ResourceSource): Promise<Me
   return null;
 }
 
-/** All processes with CPU time and resident memory. Linux reads /proc (no fork); macOS forks `ps`. */
+/**
+ * All processes with CPU time and memory. Linux reads /proc (no fork); macOS forks `ps`.
+ * On Linux memory is PSS: every ffmpeg maps the same 40 MB or so of libraries, and adding up RSS would
+ * count them once per process. The kernel only shows PSS for processes of our own user (or to root);
+ * the rest keep RSS.
+ */
 export async function listProcSamples(io: MetricsIo, pageSize: number): Promise<ProcSample[]> {
   if (io.platform === "linux") {
     const pids = ((await io.readDir("/proc")) ?? []).filter((n) => /^\d+$/.test(n));
@@ -147,7 +153,9 @@ export async function listProcSamples(io: MetricsIo, pageSize: number): Promise<
     for (const pid of pids) {
       const text = await io.readText(`/proc/${pid}/stat`);
       const p = text ? parsePidStat(text, pageSize) : null;
-      if (p) out.push(p);
+      if (!p) continue;
+      const pss = parsePss((await io.readText(`/proc/${pid}/smaps_rollup`)) ?? "");
+      out.push(pss === null ? p : { ...p, memBytes: pss });
     }
     return out;
   }

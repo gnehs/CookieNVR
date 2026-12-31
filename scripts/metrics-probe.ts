@@ -52,5 +52,5 @@ await metrics.sample();
 const d = await metrics.diagnostics();
 console.log(metricsReport(d).join("\n"));
 const procs = await listProcSamples(io, d.source?.pageSize ?? 4096);
-console.log(`看得到 ${procs.length} 個程序，RSS 合計 ${(procs.reduce((a, p) => a + p.rssBytes, 0) / 1024 ** 2).toFixed(0)} MB`);
+console.log(`看得到 ${procs.length} 個程序，記憶體合計 ${(procs.reduce((a, p) => a + p.memBytes, 0) / 1024 ** 2).toFixed(0)} MB`);
 console.log(JSON.stringify({ cpu: d.latest?.cpu, memory: d.latest?.memory, gpus: d.latest?.gpus, gpuMissing: d.latest?.gpuMissing }, null, 2));

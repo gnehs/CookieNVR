@@ -235,6 +235,7 @@ CookieNVR 對每台攝影機的每個碼流只開一條連線，再由內建的�
 - 快照 `GET /api/cameras/:id/snapshot.jpg` 回最新一張 JPEG（`x-snapshot-at` 是取得時間）；還沒有畫面時最多等 5 秒；30 秒內都沒有新畫面（連不上）回 503；攝影機不存在或已停用回 404。
 - 鏡頭移動中（`ptz.isBusy`，含停止後 3 秒）主程序在控制檔標記暫停，worker 回報 `paused` 不計分；恢復時重設背景並重新暖機 10 張。
 - 實測（Apple Silicon macOS，假相機 640×360、10 fps 子碼流，5 分鐘平均）：一台的 detect worker 約 CPU 1.8%（Bun 0.8%、ffmpeg 1.0%，單核百分比）、常駐記憶體約 122 MB（Bun 39 MB、ffmpeg 83 MB），遠低於 384 MB 上限。
+- ffmpeg 的執行緒數都明確指定（CPU 解碼 2、硬體解碼 1、濾鏡與兩路輸出各 1）：預設依核心數開，每條解碼與 MJPEG 執行緒各留一份畫面。實測（12 核心 arm64 Linux、映像同版 ffmpeg、640×360 H.264、修改前後各 5 個 worker）整個 worker 的 PSS 由 97 MB 降到 42 MB，RSS 由 166 MB 降到 111 MB，仍是每秒 5 張；MJPEG 編碼器也不再先積約 4 張才輸出，快照與辨識用的畫面更即時。
 - 實測延遲：物體出現在推流畫面到事件建立約 2.1 秒；判定本身（連續 2 張）不到 0.4 秒，其餘是編碼、兩層 RTSP 與解碼。相機事件從收到 true 到事件建立約 10 毫秒。
 - 物體離開後會留下約 5 秒的「殘影」：它掃過的區域已被背景部分吸收，消失時那塊和背景又不一樣，所以事件結束時間會比物體離開晚幾秒。
 
@@ -615,7 +616,7 @@ PTZ 走標準 ONVIF（Tapo 在 port 2020），所以同一套程式也能控制�
 ### 系統資源
 
 - 量測在 `src/metrics/`：每 5 秒取樣一次，保留最近 10 分鐘。容器設了上限（cgroup v2 的 `cpu.max`、`cpuset.cpus.effective` 小於主機，或 `memory.max` 小於主機記憶體）時量容器：CPU 用 `cpu.stat` 的 `usage_usec`，記憶體用 `memory.current − inactive_file`（與 `docker stats` 相同）；沒有上限時量整台主機（`/proc/stat`、`/proc/meminfo` 的 `MemTotal − MemAvailable`；macOS 開發機用 `vm_stat`，近似「活動監視器」的已使用記憶體）。cgroup v1 不讀上限，一律量主機。
-- 各類工作的用量：每個 worker 的程序樹（含 ffmpeg 子程序）依類別加總成錄影、動作偵測、物件辨識、即時觀看、影像服務、Apple 家庭、匯出影片、系統本身；錄影、偵測、即時觀看與 HKSV 串流可再分到每台攝影機。CPU 以全部可用核心為 100%，跟整體同一個基準，整體減去這些就是「其他程式」。
+- 各類工作的用量：每個 worker 的程序樹（含 ffmpeg 子程序）依類別加總成錄影、動作偵測、物件辨識、即時觀看、影像服務、Apple 家庭、匯出影片、系統本身；錄影、偵測、即時觀看與 HKSV 串流可再分到每台攝影機。CPU 以全部可用核心為 100%，跟整體同一個基準，整體減去這些就是「其他程式」。Linux 的記憶體用 PSS（`/proc/<pid>/smaps_rollup`）：每個 ffmpeg 都對應到同一份約 40 MB 的函式庫，RSS 相加會每個程序各算一次，PSS 則由使用它的程序均分；讀不到時（別的使用者的程序、macOS）用 RSS。worker 的記憶體上限仍以 RSS 判斷。
 - GPU：Nvidia 用 `nvidia-smi --query-gpu`（容器要用 NVIDIA Container Toolkit 啟動，`NVIDIA_DRIVER_CAPABILITIES` 要含 `utility`，預設就有）；Intel 用 `/sys/class/drm` 找卡、用自己程序的 DRM fdinfo（`drm-engine-*`，xe 是 `drm-cycles-*`）算最忙的引擎使用率，不需要 `intel_gpu_top` 要的 perf 權限，但只算得到容器內看得到的程序；容器沒有掛 `/dev/dri` 時視為讀不到。macOS 開發機用 `ioreg` 讀 Apple GPU。讀不到的原因寫進診斷資訊。
 - 只有狀態頁開著時（`GET /api/system/metrics?watch=1`，20 秒內有輪詢）才讀各程序與 GPU，其他時候只讀 CPU 與記憶體，維持資源吃緊判斷需要的走勢。狀態頁用輪詢不用 SSE：只有這一頁需要，輪詢本身就告訴後端有人在看，也不會推給每個開著的頁面。
 - 狀態頁：CPU、記憶體、每張 GPU 各一格（大數字、量表、10 分鐘走勢）；沒有 GPU 時一句話帶過。「資源花在哪裡」依類別的橫條，可切換處理器／記憶體，展開可看每台攝影機。

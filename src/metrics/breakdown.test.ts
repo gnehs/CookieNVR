@@ -4,7 +4,7 @@ import type { ProcSample } from "./parse.ts";
 import { decideScope } from "./system.ts";
 
 const MB = 1024 * 1024;
-const p = (pid: number, ppid: number, cpuSec: number, mb: number): ProcSample => ({ pid, ppid, cpuSec, rssBytes: mb * MB });
+const p = (pid: number, ppid: number, cpuSec: number, mb: number): ProcSample => ({ pid, ppid, cpuSec, memBytes: mb * MB });
 
 // main bun (100) → mediamtx (200); record bun wrapper (300) → ffmpeg (301); live (400); a stray ffprobe (500); someone else's process (900)
 const before = new Map([
