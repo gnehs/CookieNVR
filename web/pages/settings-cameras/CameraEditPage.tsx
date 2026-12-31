@@ -20,7 +20,7 @@ import { toast } from "../../ui/toast.tsx";
 import { useRetained } from "../../ui/use-retained.ts";
 import { SettingsSubpage } from "../settings/SettingsLayout.tsx";
 import { BasicFields, ConnFields, RecFields, useFocusError, type FieldKit } from "./fields.tsx";
-import { basicSummary, connKey, connSummary, DEFAULT_PTZ, detectSummary, draftOf, editReducer, planSave, probeFailure, recSummary, sectionChanged, type Draft, type SectionEdit, type SectionKey } from "./form-model.ts";
+import { basicSummary, connSummary, DEFAULT_PTZ, detectSummary, draftOf, editReducer, needsTest, planSave, probeFailure, recSummary, sectionChanged, type Draft, type SectionEdit, type SectionKey } from "./form-model.ts";
 import { HomekitSection, homekitQuery, homekitSummary } from "./HomekitSection.tsx";
 import { PtzPrefsField, ptzSummary } from "./PtzPrefs.tsx";
 import { sensorsOf, StatesSection, statesSummary } from "./StatesSection.tsx";
@@ -161,13 +161,13 @@ export function CameraEditPage({ camera }: { camera: CameraDto }) {
   const busy = edit !== null && edit.status !== "editing";
   const dirty = edit !== null && sectionChanged(edit.key, edit.draft, edit.start);
   // 連線改過時按鈕寫「測試並儲存」，讓人知道會先連一次
-  const needsTest = edit?.key === "conn" && connKey(edit.draft) !== connKey(current);
+  const testFirst = edit !== null && needsTest(edit.key, edit.draft, current);
   const footer = edit ? (
     <>
       <FormStatus error={edit.error} />
       <DialogClose disabled={busy}>{t`Cancel`}</DialogClose>
       <Button variant="primary" busy={busy} disabled={!dirty} onClick={() => void save()}>
-        <span>{busy ? (edit.status === "testing" ? t`Testing connection…` : t`Saving…`) : needsTest ? t`Test and save` : t`Save`}</span>
+        <span>{busy ? (edit.status === "testing" ? t`Testing connection…` : t`Saving…`) : testFirst ? t`Test and save` : t`Save`}</span>
       </Button>
     </>
   ) : null;

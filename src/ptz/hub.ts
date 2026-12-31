@@ -15,7 +15,7 @@ import {
   type PtzPreset,
 } from "../onvif/index.ts";
 import type { Camera, CameraId, CameraStore, OnvifEndpoint, PtzMode, PtzPrefs } from "../types.ts";
-import { onvifEndpointOf, orientMove, ptzPrefsOf } from "./config.ts";
+import { isFixedLens, onvifEndpointOf, orientMove, ptzPrefsOf } from "./config.ts";
 import { toHttpError } from "./errors.ts";
 import { MotionTracker } from "./motion.ts";
 
@@ -70,7 +70,7 @@ export interface PtzHub {
   /** 沒給 token 是新增，給了是覆寫；回傳預置點 token 與最新清單 */
   savePreset(id: CameraId, name: string, token?: string): Promise<{ token: string; presets: PtzPreset[] }>;
   removePreset(id: CameraId, token: string): Promise<PtzPreset[]>;
-  /** 鏡頭正在移動，或剛停止不到 3 秒；同一台相機的另一顆鏡頭在動也算 */
+  /** 鏡頭正在移動，或剛停止不到 3 秒 */
   isBusy(id: CameraId): boolean;
   /** 攝影機清單變動後呼叫：已刪除或連線設定變了的，釋放它的控制器 */
   reconcile(cameras: Camera[]): void;
@@ -169,6 +169,7 @@ export function createPtzHub(opts: PtzHubOptions): PtzHub {
   /** 沒有 ONVIF 或沒有 PTZ 就以 409 結束 */
   async function requirePtz(id: CameraId): Promise<{ c: Camera; entry: Entry; caps: PtzCapabilities }> {
     const c = camera(id);
+    if (isFixedLens(c.config.connection)) throw noPtz();
     const entry = entryFor(id, c);
     if (!entry) throw noOnvif();
     const caps = await capsOf(entry);
@@ -190,6 +191,7 @@ export function createPtzHub(opts: PtzHubOptions): PtzHub {
   return {
     async info(id) {
       const c = camera(id);
+      if (isFixedLens(c.config.connection)) return { supported: false, reason: "no-ptz" };
       const entry = entryFor(id, c);
       if (!entry) return { supported: false, reason: "no-onvif" };
       const caps = await capsOf(entry);
@@ -250,22 +252,14 @@ export function createPtzHub(opts: PtzHubOptions): PtzHub {
       return call(entry, () => getPresets(entry.client));
     },
 
-    isBusy(id) {
-      if (motion.isBusy(id)) return true;
-      // 雙鏡頭相機的兩顆鏡頭是兩台攝影機、共用一個 ONVIF：從任一台轉動，另一台的畫面也可能在動
-      const moving = [...entries].filter(([other]) => other !== id && motion.isBusy(other));
-      if (moving.length === 0) return false;
-      const c = opts.cameras.get(id);
-      const endpoint = c && onvifEndpointOf(c.config.connection);
-      return !!endpoint && moving.some(([, entry]) => entry.key === keyOf(endpoint));
-    },
+    isBusy: (id) => motion.isBusy(id),
 
     reconcile(cameras) {
       const live = new Map(cameras.map((c) => [c.id, c]));
       for (const [id, entry] of entries) {
         const c = live.get(id);
         const endpoint = c && onvifEndpointOf(c.config.connection);
-        if (!endpoint || keyOf(endpoint) !== entry.key) void release(id);
+        if (!endpoint || isFixedLens(c.config.connection) || keyOf(endpoint) !== entry.key) void release(id);
       }
     },
 
@@ -282,7 +276,7 @@ export function createPtzHub(opts: PtzHubOptions): PtzHub {
       clearTimeout(timer);
       return {
         configured: true,
-        caps: entry.caps === undefined ? "unknown" : (entry.caps ?? "no-ptz"),
+        caps: entry.caps === undefined ? "unknown" : isFixedLens(c.config.connection) ? "no-ptz" : (entry.caps ?? "no-ptz"),
         prefs,
         lastError: entry.lastError,
         lastOkAt: entry.lastOkAt,

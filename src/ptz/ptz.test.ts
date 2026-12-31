@@ -534,12 +534,13 @@ describe("移動狀態查詢", () => {
     expect(hub.isBusy(a.id)).toBe(true);
   });
 
-  test("同一台相機的兩顆鏡頭：從一台轉動，另一台也算忙碌", async () => {
-    const f = await startFake();
-    const wide = onFake(f, "wide");
-    const tele = onFake(f, "tele");
-    await hub.move(wide.id, { pan: 1, tilt: 0, zoom: 0 });
-    expect(hub.isBusy(tele.id)).toBe(true);
+  test("雙鏡頭的廣角是固定的：不提供控制，移動回 409", async () => {
+    const c = cameras.create({
+      name: "wide", enabled: true, record: { enabled: false, audio: false, direct: false },
+      connection: { type: "tapo", host: "127.0.0.1", username: "u", password: "p", lens: "wide" },
+    });
+    expect(await hub.info(c.id)).toEqual({ supported: false, reason: "no-ptz" });
+    expect(await hub.move(c.id, { pan: 1, tilt: 0, zoom: 0 }).catch((e) => e.status)).toBe(409);
   });
 
   test("前往預置點也算移動；失敗的指令不算", async () => {

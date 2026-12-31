@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { msg } from "../../../src/messages/index.ts";
 import type { CameraConfig } from "../../../src/types.ts";
-import { connKey, detectSummary, draftOf, editReducer, errorCard, invalidFields, planSave, probeFailure, sectionChanged, teleDraftOf, validate, type SectionEdit, type SectionKey } from "./form-model.ts";
+import { configsToAdd, connKey, detectSummary, draftOf, editReducer, errorCard, invalidFields, markWide, planSave, probeFailure, sectionChanged, teleDraftOf, validate, type SectionEdit, type SectionKey } from "./form-model.ts";
 
 const rtsp: CameraConfig = {
   name: "前門",
@@ -141,7 +141,25 @@ describe("Tapo lens", () => {
     expect(r.conn).toEqual({ type: "tapo", host: "10.0.0.9", username: "a", password: "b", lens: "tele" });
   });
 
-  test("switching the lens needs a new connection test", () => {
+  test("both lenses become two cameras; any other choice is one", () => {
+    const add = (tapoLens: "single" | "tele" | "both") => {
+      const d = { ...draftOf(main), tapoLens };
+      const r = validate(d, null, undefined);
+      if (!("config" in r)) throw new Error(r.error.summary);
+      return configsToAdd(d, r.config).map((c) => [c.name, c.connection.type === "tapo" && c.connection.lens]);
+    };
+    expect(add("both")).toEqual([["Yard", "wide"], ["Yard telephoto", "tele"]]);
+    expect(add("single")).toEqual([["Yard", undefined]]);
+    expect(add("tele")).toEqual([["Yard", "tele"]]);
+  });
+
+  test("finding a telephoto lens marks the tested camera as the wide one", () => {
+    expect(markWide(main, { teleLens: true }).connection).toMatchObject({ lens: "wide" });
+    expect(markWide(main, { teleLens: false })).toEqual(main);
+  });
+
+  test("switching the lens needs a new connection test, except single to wide", () => {
+    expect(planSave(editing("conn", main, { tapoLens: "wide" }), main, undefined)).toMatchObject({ test: null, config: { connection: { lens: "wide" } } });
     expect(planSave(editing("conn", main, { tapoLens: "tele" }), main, undefined)).toMatchObject({ test: { lens: "tele" } });
   });
 });

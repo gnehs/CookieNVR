@@ -10,6 +10,8 @@ export interface OnvifEndpoint {
   password: string;
 }
 
+export type TapoLens = "wide" | "tele";
+
 export type CameraConnection =
   | {
       type: "tapo";
@@ -17,10 +19,11 @@ export type CameraConnection =
       username: string;
       password: string;
       /**
-       * 雙鏡頭機型（例如 C545D）的第二顆鏡頭：望遠，走 stream6／stream7。沒有這個欄位就是單鏡頭，或雙鏡頭的廣角。
+       * 雙鏡頭機型（例如 C545D）的哪一顆鏡頭；沒有這個欄位就是單鏡頭。wide 是固定的廣角，走 stream1／stream2；
+       * tele 是會轉的望遠，走 stream6／stream7。兩顆共用一個 ONVIF，它回報的 PTZ 只屬於望遠。
        * 兩顆鏡頭是兩個畫面，各自加成一台攝影機，錄影、偵測與遮罩才能分開。
        */
-      lens?: "tele";
+      lens?: TapoLens;
     }
   | {
       type: "rtsp";

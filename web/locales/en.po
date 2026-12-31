@@ -809,6 +809,10 @@ msgstr "Added"
 msgid "Added \"{name}\""
 msgstr "Added \"{name}\""
 
+#: web/pages/settings-cameras/CameraFormPage.tsx
+msgid "Added \"{name}\" and \"{second}\""
+msgstr "Added \"{name}\" and \"{second}\""
+
 #: web/pages/settings-users/UsersPage.tsx
 msgid "Added \"{username}\""
 msgstr "Added \"{username}\""
@@ -1171,6 +1175,15 @@ msgstr "Book"
 #: web/pages/settings-cameras/DetectSection.tsx
 msgid "Both"
 msgstr "Both"
+
+#: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Both"
+msgstr "Both"
+
+#: web/pages/settings-cameras/form-model.ts
+msgid "Both lenses"
+msgstr "Both lenses"
 
 #: web/detect/label-names.ts
 msgctxt "object category"
@@ -2273,8 +2286,8 @@ msgid "Dropped \"{name}\""
 msgstr "Dropped \"{name}\""
 
 #: web/pages/settings-cameras/fields.tsx
-msgid "Dual-lens models such as the C545D have two pictures. Add each lens as its own camera."
-msgstr "Dual-lens models such as the C545D have two pictures. Add each lens as its own camera."
+msgid "Dual-lens models such as the C545D have a fixed wide-angle lens and a telephoto lens that turns. Each one is its own camera."
+msgstr "Dual-lens models such as the C545D have a fixed wide-angle lens and a telephoto lens that turns. Each one is its own camera."
 
 #: web/states/ClassesEditor.tsx
 msgid "e.g. Closed"
@@ -3369,10 +3382,6 @@ msgstr "Low-quality stream URL copied"
 #: web/pages/settings-cameras/form-model.ts
 msgid "Low-quality stream: {message}"
 msgstr "Low-quality stream: {message}"
-
-#: web/pages/settings-cameras/fields.tsx
-msgid "Main lens"
-msgstr "Main lens"
 
 #: web/app/Shell.tsx
 msgid "Main menu"
@@ -4942,6 +4951,11 @@ msgstr "Signed-in device not found"
 msgid "Signed-in devices"
 msgstr "Signed-in devices"
 
+#: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Single"
+msgstr "Single"
+
 #: web/detect/label-names.ts
 msgctxt "object category"
 msgid "Sink"
@@ -5206,6 +5220,10 @@ msgid "Teddy bear"
 msgstr "Teddy bear"
 
 #: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Telephoto"
+msgstr "Telephoto"
+
 #: web/pages/settings-cameras/form-model.ts
 msgid "Telephoto lens"
 msgstr "Telephoto lens"
@@ -5731,8 +5749,8 @@ msgid "This camera can pan, tilt, and zoom. Control it from the live view."
 msgstr "This camera can pan, tilt, and zoom. Control it from the live view."
 
 #: web/camera-form-logic.ts
-msgid "This camera doesn't have a telephoto lens. Choose \"Main lens\" under \"Lens\"."
-msgstr "This camera doesn't have a telephoto lens. Choose \"Main lens\" under \"Lens\"."
+msgid "This camera doesn't have a telephoto lens. Choose \"Single\" under \"Lens\"."
+msgstr "This camera doesn't have a telephoto lens. Choose \"Single\" under \"Lens\"."
 
 #: web/server-messages/camera.ts
 msgid "This camera doesn't support continuous movement. Use fine adjust or auto mode"
@@ -6433,6 +6451,15 @@ msgstr "Where the camera is pointing now is stored on the camera."
 #: web/pages/status/explain.ts
 msgid "While object detection is stopped, recording and motion detection are not affected, but events won't be tagged with what was seen. Cameras set to “Filter” create events from ordinary motion instead. If it is still stopped after a restart, use “Copy diagnostics” at the bottom of the page to find the cause, or go to “Settings → Object detection” to switch the model or inference device."
 msgstr "While object detection is stopped, recording and motion detection are not affected, but events won't be tagged with what was seen. Cameras set to “Filter” create events from ordinary motion instead. If it is still stopped after a restart, use “Copy diagnostics” at the bottom of the page to find the cause, or go to “Settings → Object detection” to switch the model or inference device."
+
+#: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Wide"
+msgstr "Wide"
+
+#: web/pages/settings-cameras/form-model.ts
+msgid "Wide-angle lens"
+msgstr "Wide-angle lens"
 
 #: web/detect/label-names.ts
 msgctxt "object category"

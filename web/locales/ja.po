@@ -809,6 +809,10 @@ msgstr "追加済み"
 msgid "Added \"{name}\""
 msgstr "「{name}」を追加しました"
 
+#: web/pages/settings-cameras/CameraFormPage.tsx
+msgid "Added \"{name}\" and \"{second}\""
+msgstr "「{name}」と「{second}」を追加しました"
+
 #: web/pages/settings-users/UsersPage.tsx
 msgid "Added \"{username}\""
 msgstr "「{username}」を追加しました"
@@ -1171,6 +1175,15 @@ msgstr "本"
 #: web/pages/settings-cameras/DetectSection.tsx
 msgid "Both"
 msgstr "両方使う"
+
+#: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Both"
+msgstr "両方"
+
+#: web/pages/settings-cameras/form-model.ts
+msgid "Both lenses"
+msgstr "両方のレンズ"
 
 #: web/detect/label-names.ts
 msgctxt "object category"
@@ -2273,8 +2286,8 @@ msgid "Dropped \"{name}\""
 msgstr "「{name}」を置きました"
 
 #: web/pages/settings-cameras/fields.tsx
-msgid "Dual-lens models such as the C545D have two pictures. Add each lens as its own camera."
-msgstr "C545D などのデュアルレンズ機種には映像が 2 つあります。レンズごとに別のカメラとして追加してください。"
+msgid "Dual-lens models such as the C545D have a fixed wide-angle lens and a telephoto lens that turns. Each one is its own camera."
+msgstr "C545D などのデュアルレンズ機種には、固定の広角レンズと回転する望遠レンズがあります。それぞれ別のカメラになります。"
 
 #: web/states/ClassesEditor.tsx
 msgid "e.g. Closed"
@@ -3369,10 +3382,6 @@ msgstr "低画質ストリーム URL をコピーしました"
 #: web/pages/settings-cameras/form-model.ts
 msgid "Low-quality stream: {message}"
 msgstr "低画質ストリーム：{message}"
-
-#: web/pages/settings-cameras/fields.tsx
-msgid "Main lens"
-msgstr "メインレンズ"
 
 #: web/app/Shell.tsx
 msgid "Main menu"
@@ -4942,6 +4951,11 @@ msgstr "サインイン中のデバイスが見つかりません"
 msgid "Signed-in devices"
 msgstr "ログイン中のデバイス"
 
+#: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Single"
+msgstr "シングル"
+
 #: web/detect/label-names.ts
 msgctxt "object category"
 msgid "Sink"
@@ -5206,6 +5220,10 @@ msgid "Teddy bear"
 msgstr "テディベア"
 
 #: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Telephoto"
+msgstr "望遠"
+
 #: web/pages/settings-cameras/form-model.ts
 msgid "Telephoto lens"
 msgstr "望遠レンズ"
@@ -5731,8 +5749,8 @@ msgid "This camera can pan, tilt, and zoom. Control it from the live view."
 msgstr "このカメラは首振りとズームに対応しています。ライブ映像から操作できます。"
 
 #: web/camera-form-logic.ts
-msgid "This camera doesn't have a telephoto lens. Choose \"Main lens\" under \"Lens\"."
-msgstr "このカメラには望遠レンズがありません。「レンズ」で「メインレンズ」を選んでください。"
+msgid "This camera doesn't have a telephoto lens. Choose \"Single\" under \"Lens\"."
+msgstr "このカメラには望遠レンズがありません。「レンズ」で「シングル」を選んでください。"
 
 #: web/server-messages/camera.ts
 msgid "This camera doesn't support continuous movement. Use fine adjust or auto mode"
@@ -6433,6 +6451,15 @@ msgstr "カメラが現在向いている位置がカメラ本体に保存され
 #: web/pages/status/explain.ts
 msgid "While object detection is stopped, recording and motion detection are not affected, but events won't be tagged with what was seen. Cameras set to “Filter” create events from ordinary motion instead. If it is still stopped after a restart, use “Copy diagnostics” at the bottom of the page to find the cause, or go to “Settings → Object detection” to switch the model or inference device."
 msgstr "物体検出が停止していても、録画とモーション検出には影響しません。ただしイベントに検出された対象は付きません。「フィルター」に設定したカメラは、通常の動きからイベントを作成するようになります。再起動しても停止したままの場合は、ページ下部の「診断情報をコピー」で原因を調べるか、「設定 → 物体検出」で検出モデルや推論デバイスを変更してください。"
+
+#: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Wide"
+msgstr "広角"
+
+#: web/pages/settings-cameras/form-model.ts
+msgid "Wide-angle lens"
+msgstr "広角レンズ"
 
 #: web/detect/label-names.ts
 msgctxt "object category"

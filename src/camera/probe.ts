@@ -2,6 +2,7 @@ import type { ProbeResult, StreamInfo } from "../api-types.ts";
 import type { Env } from "../env.ts";
 import { msg, zh, type Msg } from "../messages/index.ts";
 import type { CameraConnection } from "../types.ts";
+import { isFixedLens } from "../ptz/config.ts";
 import { probeOnvif, type OnvifProbeOptions } from "../ptz/probe.ts";
 import { sourceUrls } from "../restream/source-urls.ts";
 
@@ -156,7 +157,13 @@ export async function probeCamera(
   }
 
   const [snapshotJpegBase64, teleLens] = await Promise.all([snapshot(urls.main), hasTeleLens()]);
-  return { ok: true, main: main.value, sub, snapshotJpegBase64, onvif: await onvif, teleLens };
+  const reported = await onvif;
+  // 找得到望遠鏡頭，代表現在測的是固定的廣角
+  const fixed = teleLens || isFixedLens(conn);
+  return {
+    ok: true, main: main.value, sub, snapshotJpegBase64, teleLens,
+    onvif: fixed && reported.state === "available" ? { ...reported, ptz: false, zoom: false, maxPresets: null } : reported,
+  };
 
   async function hasTeleLens(): Promise<boolean> {
     if (conn.type !== "tapo" || conn.lens === "tele") return false;

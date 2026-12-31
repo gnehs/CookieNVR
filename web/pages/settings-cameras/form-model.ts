@@ -1,7 +1,7 @@
 import { plural, t } from "@lingui/core/macro";
 import type { ProbeResult, StreamInfo } from "../../../src/api-types.ts";
 import { detectConfigOf } from "../../../src/detect/config.ts";
-import type { CameraConfig, CameraConnection, DetectConfig, PtzPrefs } from "../../../src/types.ts";
+import type { CameraConfig, CameraConnection, DetectConfig, PtzPrefs, TapoLens } from "../../../src/types.ts";
 import { explainProbe, type ProbeField } from "../../camera-form-logic.ts";
 import { serverText } from "../../server-text.ts";
 import { sensitivityOf } from "../../detect/model.ts";
@@ -14,7 +14,8 @@ export interface Fields {
   tapoHost: string;
   tapoUser: string;
   tapoPass: string;
-  tapoLens: "main" | "tele";
+  /** both 只在新增時能選：一次加成兩台，見 configsToAdd */
+  tapoLens: "single" | TapoLens | "both";
   mainUrl: string;
   subUrl: string;
   transport: "tcp" | "udp";
@@ -54,16 +55,30 @@ const SECTION_FIELDS: Record<SectionKey, readonly (keyof Draft)[]> = {
 
 export const DEFAULT_PTZ: PtzPrefs = { mode: "auto", speed: 0.5, invertPan: false, invertTilt: false };
 
-/** 加完雙鏡頭的主鏡頭後接著加望遠鏡頭：同一台相機的連線與錄影設定照抄，只換名稱與鏡頭 */
+/** 測試時發現還有望遠鏡頭，這台就是雙鏡頭的廣角：記下來，才不會出現轉不動它的鏡頭控制 */
+export function markWide(config: CameraConfig, probe: { teleLens: boolean }): CameraConfig {
+  const { connection } = config;
+  return connection.type === "tapo" && probe.teleLens ? { ...config, connection: { ...connection, lens: "wide" } } : config;
+}
+
+/** 加完雙鏡頭的廣角後接著加望遠鏡頭：同一台相機的連線與錄影設定照抄，只換名稱與鏡頭 */
 export function teleDraftOf(c: CameraConfig): Draft {
-  const { name } = c;
-  return { ...draftOf(c), name: t`${name} telephoto`, tapoLens: "tele", detect: null, ptz: undefined };
+  return { ...draftOf(c), name: teleName(c.name), tapoLens: "tele", detect: null, ptz: undefined };
+}
+
+const teleName = (name: string) => t`${name} telephoto`;
+
+/** 新增時要建立的攝影機，依序測試與儲存：選「兩顆都加」是廣角與望遠各一台，其他情況就是一台 */
+export function configsToAdd(d: Draft, config: CameraConfig): CameraConfig[] {
+  const { connection } = config;
+  if (connection.type !== "tapo" || d.tapoLens !== "both") return [config];
+  return [config, { ...config, name: teleName(config.name), connection: { ...connection, lens: "tele" } }];
 }
 
 export function draftOf(c: CameraConfig | null): Draft {
   const d: Draft = {
     type: "tapo", name: "", enabled: true,
-    tapoHost: "", tapoUser: "", tapoPass: "", tapoLens: "main",
+    tapoHost: "", tapoUser: "", tapoPass: "", tapoLens: "single",
     mainUrl: "", subUrl: "", transport: "tcp",
     onvifOn: false, ovHost: "", ovPort: "80", ovUser: "", ovPass: "",
     recEnabled: true, recAudio: true, recDirect: false,
@@ -83,7 +98,7 @@ export function draftOf(c: CameraConfig | null): Draft {
     d.tapoHost = conn.host;
     d.tapoUser = conn.username;
     d.tapoPass = conn.password;
-    d.tapoLens = conn.lens ?? "main";
+    d.tapoLens = conn.lens ?? "single";
   } else {
     d.type = "rtsp";
     d.mainUrl = conn.mainUrl;
@@ -132,7 +147,7 @@ export function toConnection(d: Fields): { conn: CameraConnection } | { error: F
     if (!d.tapoUser.trim()) return { error: fieldError("tapoUser", t`Enter the camera username`) };
     if (!d.tapoPass) return { error: fieldError("tapoPass", t`Enter the camera password`) };
     const conn: CameraConnection = { type: "tapo", host: d.tapoHost.trim(), username: d.tapoUser.trim(), password: d.tapoPass };
-    if (d.tapoLens === "tele") conn.lens = "tele";
+    if (d.tapoLens !== "single") conn.lens = d.tapoLens === "tele" ? "tele" : "wide";
     return { conn };
   }
   const main = d.mainUrl.trim();
@@ -230,6 +245,12 @@ export function editReducer(s: SectionEdit | null, a: EditAction): SectionEdit |
   }
 }
 
+/** 連線改過才要重測；單鏡頭與廣角讀的是同一組串流，只在這兩者之間切換不用測 */
+export function needsTest(key: SectionKey, d: Draft, saved: Draft): boolean {
+  const source = (x: Draft) => connKey({ ...x, tapoLens: x.tapoLens === "wide" ? "single" : x.tapoLens });
+  return key === "conn" && source(d) !== source(saved);
+}
+
 /**
  * 儲存一個區塊：把它的欄位換進「現在」的設定（不是打開對話框時的那份，期間別處改的不會被蓋掉）再檢查。
  * test 是連線改過、存檔前要先測的連線；沒改連線時是 null。
@@ -239,7 +260,7 @@ export function planSave(edit: SectionEdit, current: CameraConfig, homekit: Came
   const merged = withSection(base, edit.draft, edit.key);
   const r = validate(merged, current, homekit);
   if ("error" in r) return r;
-  return { config: r.config, test: edit.key === "conn" && connKey(merged) !== connKey(base) ? r.conn : null };
+  return { config: r.config, test: needsTest(edit.key, merged, base) ? r.conn : null };
 }
 
 /** 網址裡的主機名稱，不含帳密與路徑 */
@@ -261,8 +282,9 @@ const sensLabel = (level: "low" | "medium" | "high" | "custom") => {
 export const basicSummary = (d: Draft, existing: boolean) => `${d.name.trim() || t`Unnamed`}${existing ? ` · ${d.enabled ? t`Enabled` : t`Disabled`}` : ""}`;
 
 export function connSummary(d: Draft): string {
+  const lens = d.type !== "tapo" || d.tapoLens === "single" ? "" : ` · ${{ wide: t`Wide-angle lens`, tele: t`Telephoto lens`, both: t`Both lenses` }[d.tapoLens]}`;
   const host = d.type === "tapo" ? d.tapoHost.trim() : hostOf(d.mainUrl);
-  return `${d.type === "tapo" ? "Tapo" : t`Other camera`} · ${host || t`No address yet`}${d.type === "tapo" && d.tapoLens === "tele" ? ` · ${t`Telephoto lens`}` : ""}${d.type === "rtsp" && d.onvifOn ? ` · ${t`Uses ONVIF`}` : ""}`;
+  return `${d.type === "tapo" ? "Tapo" : t`Other camera`} · ${host || t`No address yet`}${lens}${d.type === "rtsp" && d.onvifOn ? ` · ${t`Uses ONVIF`}` : ""}`;
 }
 
 export const connAdvancedSummary = (d: Draft) =>
@@ -292,7 +314,7 @@ export function detectSummary(d: DetectConfig, objects: string | null): string {
 export function describeConn(conn: CameraConnection): string {
   if (conn.type === "tapo") {
     const host = conn.host;
-    return t`Tapo, host ${host}` + (conn.lens === "tele" ? `, ${t`Telephoto lens`}` : "");
+    return t`Tapo, host ${host}` + (conn.lens ? `, ${conn.lens === "tele" ? t`Telephoto lens` : t`Wide-angle lens`}` : "");
   }
   const host = hostOf(conn.mainUrl);
   const transport = conn.transport.toUpperCase();

@@ -809,6 +809,10 @@ msgstr "已加入"
 msgid "Added \"{name}\""
 msgstr "已加入「{name}」"
 
+#: web/pages/settings-cameras/CameraFormPage.tsx
+msgid "Added \"{name}\" and \"{second}\""
+msgstr "已加入「{name}」與「{second}」"
+
 #: web/pages/settings-users/UsersPage.tsx
 msgid "Added \"{username}\""
 msgstr "已新增「{username}」"
@@ -1171,6 +1175,15 @@ msgstr "書"
 #: web/pages/settings-cameras/DetectSection.tsx
 msgid "Both"
 msgstr "兩者都用"
+
+#: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Both"
+msgstr "兩顆都加"
+
+#: web/pages/settings-cameras/form-model.ts
+msgid "Both lenses"
+msgstr "兩顆鏡頭"
 
 #: web/detect/label-names.ts
 msgctxt "object category"
@@ -2273,8 +2286,8 @@ msgid "Dropped \"{name}\""
 msgstr "已放下「{name}」"
 
 #: web/pages/settings-cameras/fields.tsx
-msgid "Dual-lens models such as the C545D have two pictures. Add each lens as its own camera."
-msgstr "C545D 這類雙鏡頭機型有兩個畫面，兩顆鏡頭要各自加成一台攝影機。"
+msgid "Dual-lens models such as the C545D have a fixed wide-angle lens and a telephoto lens that turns. Each one is its own camera."
+msgstr "C545D 這類雙鏡頭機型有固定的廣角和會轉的望遠，兩顆各自是一台攝影機。"
 
 #: web/states/ClassesEditor.tsx
 msgid "e.g. Closed"
@@ -3369,10 +3382,6 @@ msgstr "已複製低畫質串流網址"
 #: web/pages/settings-cameras/form-model.ts
 msgid "Low-quality stream: {message}"
 msgstr "低畫質串流：{message}"
-
-#: web/pages/settings-cameras/fields.tsx
-msgid "Main lens"
-msgstr "主鏡頭"
 
 #: web/app/Shell.tsx
 msgid "Main menu"
@@ -4942,6 +4951,11 @@ msgstr "找不到登入裝置"
 msgid "Signed-in devices"
 msgstr "登入中的裝置"
 
+#: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Single"
+msgstr "單鏡頭"
+
 #: web/detect/label-names.ts
 msgctxt "object category"
 msgid "Sink"
@@ -5206,6 +5220,10 @@ msgid "Teddy bear"
 msgstr "泰迪熊"
 
 #: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Telephoto"
+msgstr "望遠"
+
 #: web/pages/settings-cameras/form-model.ts
 msgid "Telephoto lens"
 msgstr "望遠鏡頭"
@@ -5731,8 +5749,8 @@ msgid "This camera can pan, tilt, and zoom. Control it from the live view."
 msgstr "這台可以轉動鏡頭與變焦，到即時畫面就能操作。"
 
 #: web/camera-form-logic.ts
-msgid "This camera doesn't have a telephoto lens. Choose \"Main lens\" under \"Lens\"."
-msgstr "這台相機沒有望遠鏡頭，請把「鏡頭」改成「主鏡頭」。"
+msgid "This camera doesn't have a telephoto lens. Choose \"Single\" under \"Lens\"."
+msgstr "這台相機沒有望遠鏡頭，請把「鏡頭」改成「單鏡頭」。"
 
 #: web/server-messages/camera.ts
 msgid "This camera doesn't support continuous movement. Use fine adjust or auto mode"
@@ -6433,6 +6451,15 @@ msgstr "鏡頭現在對著的位置會存到相機裡。"
 #: web/pages/status/explain.ts
 msgid "While object detection is stopped, recording and motion detection are not affected, but events won't be tagged with what was seen. Cameras set to “Filter” create events from ordinary motion instead. If it is still stopped after a restart, use “Copy diagnostics” at the bottom of the page to find the cause, or go to “Settings → Object detection” to switch the model or inference device."
 msgstr "物件辨識停下來時，錄影與動作偵測不受影響，只是事件不會標上看到的東西；設成「過濾」的攝影機會改成照一般動作建立事件。重新啟動後仍然停止，請用頁面下方的「複製診斷資訊」找原因，也可以到「設定 → 物件辨識」換一個辨識模型或推論裝置。"
+
+#: web/pages/settings-cameras/fields.tsx
+msgctxt "camera lens"
+msgid "Wide"
+msgstr "廣角"
+
+#: web/pages/settings-cameras/form-model.ts
+msgid "Wide-angle lens"
+msgstr "廣角鏡頭"
 
 #: web/detect/label-names.ts
 msgctxt "object category"

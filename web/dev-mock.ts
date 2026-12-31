@@ -2,6 +2,7 @@
 // 開發用假後端的示範登入：啟動時就建好這兩個帳號，不會進到初始設定頁（MOCK_FRESH=1 時不建，用來測初始設定）
 export const DEMO_ADMIN = { username: "admin", password: "admin1234" };
 const DEMO_USER = { username: "viewer", password: "viewer1234" };
+import { isFixedLens } from "../src/ptz/config.ts";
 import { mkdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -739,6 +740,7 @@ const ptzByName: Record<string, MockPtz> = {
 };
 function mockPtzOf(c: (typeof cams)[number]): { kind: "no-onvif" } | { kind: "no-ptz" } | { kind: "ok"; ptz: MockPtz } {
   if (c.config.connection.type === "rtsp" && !c.config.connection.onvif) return { kind: "no-onvif" };
+  if (isFixedLens(c.config.connection)) return { kind: "no-ptz" };
   const ptz = ptzByName[c.config.name];
   return ptz ? { kind: "ok", ptz } : { kind: "no-ptz" };
 }
@@ -746,7 +748,7 @@ function onvifProbeOf(conn: any): OnvifProbeDto {
   if (conn.type === "rtsp" && !conn.onvif) return { state: "unconfigured" };
   const host = String(conn.type === "tapo" ? conn.host : conn.onvif.host);
   if (host.includes("onvifdown")) return { state: "unavailable", kind: "unreachable", message: zh(msg("ptz.onvifUnreachable")), msg: msg("ptz.onvifUnreachable") };
-  if (host.includes("noptz")) return { state: "available", ptz: false, zoom: false, maxPresets: null };
+  if (host.includes("noptz") || isFixedLens(conn) || (host.includes("dual") && conn.lens !== "tele")) return { state: "available", ptz: false, zoom: false, maxPresets: null };
   return { state: "available", ptz: true, zoom: true, maxPresets: 8 };
 }
 // 開發用開關：MOCK_PTZ_DOWN=1 啟動，或 POST /api/mock/ptz?down=1&fail=1&delay=300 即時切換。

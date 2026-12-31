@@ -42,7 +42,7 @@ export function parseConnection(value: unknown, base = "connection"): CameraConn
       username: str(o, "username", { path: `${base}.username`, max: 256 }),
       password: str(o, "password", { path: `${base}.password`, max: 256, allowEmpty: true }),
     };
-    if (o.lens !== undefined && o.lens !== null) tapo.lens = oneOf(o, "lens", ["tele"] as const, `${base}.lens`);
+    if (o.lens !== undefined && o.lens !== null) tapo.lens = oneOf(o, "lens", ["wide", "tele"] as const, `${base}.lens`);
     return tapo;
   }
   const conn: Extract<CameraConnection, { type: "rtsp" }> = {

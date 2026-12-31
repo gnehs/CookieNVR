@@ -1,8 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import type { CameraDto, ProbeResult } from "../../../src/api-types.ts";
+import type { CameraConfig } from "../../../src/types.ts";
 import { api } from "../../api.ts";
 import { putItem } from "../../data/cache.ts";
 import { camerasQuery, systemQuery } from "../../data/queries.ts";
@@ -16,23 +17,33 @@ import { FormStatus } from "../../ui/FormStatus.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { BrandMark } from "../../ui/Panel.tsx";
 import { ErrorBox, PageError, QueryGate } from "../../ui/states.tsx";
+import { toast } from "../../ui/toast.tsx";
 import { SettingsSubpage } from "../settings/SettingsLayout.tsx";
 import { CameraEditPage } from "./CameraEditPage.tsx";
 import { BasicFields, ConnFields, RecFields, useFocusError } from "./fields.tsx";
-import { basicSummary, clearsError, connSummary, draftOf, errorCard, probeFailure, recSummary, streamLine, teleDraftOf, validate, type Draft, type FormError } from "./form-model.ts";
+import { basicSummary, clearsError, configsToAdd, connSummary, draftOf, errorCard, markWide, probeFailure, recSummary, streamLine, teleDraftOf, validate, type Draft, type FormError } from "./form-model.ts";
 import { PtzSupportNote } from "./PtzPrefs.tsx";
 
 export type CameraFormMode = "welcome" | "new" | "edit";
 
 type Probed = Extract<ProbeResult, { ok: true }>;
 
-/** 送出的進度：測試連線、儲存，成功後換成結果頁 */
-type Phase = { kind: "editing" } | { kind: "testing" } | { kind: "saving" } | { kind: "done"; cam: CameraDto; probe: Probed };
+/** 已經加入的攝影機與它測試連線的結果；雙鏡頭一次加兩顆時有兩筆 */
+interface Added {
+  cam: CameraDto;
+  probe: Probed;
+}
 
-function SuccessView({ cam, probe, onAgain, onAddTele }: { cam: CameraDto; probe: Probed; onAgain: () => void; onAddTele: () => void }) {
+/** 送出的進度：測試連線、儲存，成功後換成結果頁 */
+type Phase = { kind: "editing" } | { kind: "testing" } | { kind: "saving" } | { kind: "done"; added: Added[] };
+
+function SuccessView({ added, onAgain, onAddTele }: { added: Added[]; onAgain: () => void; onAddTele: () => void }) {
   const { t } = useLingui();
+  const { cam, probe } = added[0]!;
   const c = cam.config;
   const name = c.name;
+  const second = added[1]?.cam.config.name;
+  const offerTele = probe.teleLens && !second;
   const title = useRef<HTMLHeadingElement>(null);
   // 送出按鈕已經不在畫面上，焦點移到結果標題，螢幕閱讀器會念出「已加入」
   useEffect(() => {
@@ -42,25 +53,32 @@ function SuccessView({ cam, probe, onAgain, onAddTele }: { cam: CameraDto; probe
   return (
     <div className="success-page">
       <div className="card success">
-        <div className="success-shot">
-          {probe.snapshotJpegBase64 ? (
-            <img alt={t`Picture from ${name}`} src={`data:image/jpeg;base64,${probe.snapshotJpegBase64}`} width={640} height={360} />
-          ) : (
-            <span className="cam-ph">
-              <Icon name="camera" size={28} />
-            </span>
-          )}
+        <div className="success-shots">
+          {added.map((a) => {
+            const name = a.cam.config.name;
+            return (
+              <div className="success-shot" key={a.cam.id}>
+                {a.probe.snapshotJpegBase64 ? (
+                  <img alt={t`Picture from ${name}`} src={`data:image/jpeg;base64,${a.probe.snapshotJpegBase64}`} width={640} height={360} />
+                ) : (
+                  <span className="cam-ph">
+                    <Icon name="camera" size={28} />
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
         <div className="success-body">
           <h1 ref={title} tabIndex={-1}>
-            {t`Added "${name}"`}
+            {second ? t`Added "${name}" and "${second}"` : t`Added "${name}"`}
           </h1>
           <p className="success-lead">
             <Icon name="check-circle" size={18} />
             {c.enabled && c.record.enabled ? t`Recording started` : t`Connected`}
           </p>
-          <PtzSupportNote onvif={probe.onvif} />
-          {probe.teleLens ? (
+          <PtzSupportNote onvif={(added[1] ?? added[0]!).probe.onvif} />
+          {offerTele ? (
             <p className="success-note">
               <Icon name="info" size={16} />
               {t`This camera also has a telephoto lens. Add it as its own camera to watch and record it.`}
@@ -68,20 +86,25 @@ function SuccessView({ cam, probe, onAgain, onAddTele }: { cam: CameraDto; probe
           ) : null}
           <details className="spec-details">
             <summary>{t`Details`}</summary>
-            <dl className="spec">
-              <dt>{t`High quality`}</dt>
-              <dd>{streamLine(probe.main)}</dd>
-              <dt>{t`Low quality`}</dt>
-              <dd>{probe.sub ? streamLine(probe.sub) : t`None. Previews use the high-quality stream, scaled down.`}</dd>
-            </dl>
+            {added.map((a) => (
+              <Fragment key={a.cam.id}>
+                {second ? <p className="spec-name">{a.cam.config.name}</p> : null}
+                <dl className="spec">
+                  <dt>{t`High quality`}</dt>
+                  <dd>{streamLine(a.probe.main)}</dd>
+                  <dt>{t`Low quality`}</dt>
+                  <dd>{a.probe.sub ? streamLine(a.probe.sub) : t`None. Previews use the high-quality stream, scaled down.`}</dd>
+                </dl>
+              </Fragment>
+            ))}
           </details>
           <div className="success-actions">
-            {probe.teleLens ? (
+            {offerTele ? (
               <Button variant="primary" onClick={onAddTele}>
                 <span>{t`Add telephoto lens`}</span>
               </Button>
             ) : null}
-            <ButtonLink to="/cameras" variant={probe.teleLens ? undefined : "primary"}>
+            <ButtonLink to="/cameras" variant={offerTele ? undefined : "primary"}>
               {t`Done`}
             </ButtonLink>
             <Link className="text-link" to="/settings/cameras/new" onClick={onAgain}>
@@ -139,22 +162,35 @@ function NewCameraForm({ welcome, initial, onAgain }: { welcome: boolean; initia
     const r = validate(draft, null, undefined);
     if ("error" in r) return setError(r.error);
     setPhase({ kind: "testing" });
+    const added: Added[] = [];
     try {
-      const probe = await api.testCamera(r.conn);
-      if (!probe.ok) return setError(probeFailure(r.conn, probe));
+      // 兩顆鏡頭都測過才開始存，其中一顆連不上就什麼都不存
+      const tested: { config: CameraConfig; probe: Probed }[] = [];
+      for (const config of configsToAdd(draft, r.config)) {
+        const probe = await api.testCamera(config.connection);
+        if (!probe.ok) return setError(probeFailure(config.connection, probe));
+        tested.push({ config: markWide(config, probe), probe });
+      }
       setPhase({ kind: "saving" });
-      const cam = await api.createCamera(r.config);
-      putItem(qc, camerasQuery, cam);
-      void qc.invalidateQueries({ queryKey: systemQuery.queryKey });
-      setPhase({ kind: "done", cam, probe });
+      for (const { config, probe } of tested) {
+        const cam = await api.createCamera(config);
+        putItem(qc, camerasQuery, cam);
+        added.push({ cam, probe });
+      }
+      setPhase({ kind: "done", added });
     } catch (err) {
-      setError({ summary: errMsg(err) });
+      // 廣角已經存好、望遠鏡頭沒存成：照樣進結果頁，那裡會提供「加入望遠鏡頭」；留在表單重送會多出一台重複的
+      if (added.length) {
+        toast(errMsg(err), "error");
+        setPhase({ kind: "done", added });
+      } else setError({ summary: errMsg(err) });
     } finally {
+      if (added.length) void qc.invalidateQueries({ queryKey: systemQuery.queryKey });
       setPhase((p) => (p.kind === "done" ? p : { kind: "editing" }));
     }
   };
 
-  if (phase.kind === "done") return <SuccessView cam={phase.cam} probe={phase.probe} onAgain={() => onAgain(draftOf(null))} onAddTele={() => onAgain(teleDraftOf(phase.cam.config))} />;
+  if (phase.kind === "done") return <SuccessView added={phase.added} onAgain={() => onAgain(draftOf(null))} onAddTele={() => onAgain(teleDraftOf(phase.added[0]!.cam.config))} />;
 
   const body = (
     <form ref={form} className="cam-form" noValidate onSubmit={submit}>

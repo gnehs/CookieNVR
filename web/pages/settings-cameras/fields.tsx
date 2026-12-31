@@ -117,13 +117,16 @@ export function ConnFields({ kit, existing }: { kit: FieldKit; existing: CameraD
         <SettingRow title={t`Camera password`} wide error={c.fieldError("tapoPass")} control={c.secret("tapoPass")} />
         <SettingRow
           title={t`Lens`}
-          desc={t`Dual-lens models such as the C545D have two pictures. Add each lens as its own camera.`}
+          desc={t`Dual-lens models such as the C545D have a fixed wide-angle lens and a telephoto lens that turns. Each one is its own camera.`}
+          wide
           control={
             <Segmented
               label={t`Lens`}
               options={[
-                { value: "main", label: t`Main lens` },
-                { value: "tele", label: t`Telephoto lens` },
+                { value: "single", label: t({ context: "camera lens", message: "Single" }) },
+                { value: "wide", label: t({ context: "camera lens", message: "Wide" }) },
+                { value: "tele", label: t({ context: "camera lens", message: "Telephoto" }) },
+                ...(existing ? [] : [{ value: "both" as const, label: t({ context: "camera lens", message: "Both" }) }]),
               ]}
               value={draft.tapoLens}
               onChange={(tapoLens) => set({ tapoLens })}

@@ -15,6 +15,9 @@ export function orientMove<T extends { pan: number; tilt: number }>(move: T, pre
   return { ...move, pan: prefs.invertPan ? -move.pan : move.pan, tilt: prefs.invertTilt ? -move.tilt : move.tilt };
 }
 
+/** 雙鏡頭機型的廣角是固定的：ONVIF 回報的 PTZ 是望遠那顆的 */
+export const isFixedLens = (conn: CameraConnection): boolean => conn.type === "tapo" && conn.lens === "wide";
+
 /**
  * Tapo 的 ONVIF 固定在同主機的 2020 埠，帳密與 RTSP 相同。host 欄可能帶自訂的 RTSP 埠，
  * 那個埠與 ONVIF 無關。通用 RTSP 沒填 ONVIF 就是 null。

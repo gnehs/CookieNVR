@@ -123,7 +123,7 @@ function stream(s: StreamInfo): string {
 }
 
 function connectionLines(conn: CameraConnection): string[] {
-  if (conn.type === "tapo") return [`類型：Tapo${conn.lens === "tele" ? "（望遠鏡頭）" : ""}，主機 ${conn.host}（主碼流、子碼流、ONVIF 由主機推導）`];
+  if (conn.type === "tapo") return [`類型：Tapo${conn.lens ? `（${conn.lens === "tele" ? "望遠" : "廣角"}鏡頭）` : ""}，主機 ${conn.host}（主碼流、子碼流、ONVIF 由主機推導）`];
   const lines = [`類型：通用 RTSP，傳輸 ${conn.transport.toUpperCase()}`, `主碼流網址：${conn.mainUrl}`];
   lines.push(`子碼流網址：${conn.subUrl ?? "未設定"}`);
   lines.push(conn.onvif ? `ONVIF：${conn.onvif.host}:${conn.onvif.port}` : "ONVIF：未設定");
