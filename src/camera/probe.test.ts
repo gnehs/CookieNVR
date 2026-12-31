@@ -38,7 +38,7 @@ describe.skipIf(!hasTools)("probeCamera（需要 ffmpeg 與 mediamtx）", () => 
 
   beforeAll(async () => {
     fake = Bun.spawn(
-      ["bun", join(import.meta.dir, "../../scripts/fake-camera.ts"), "--port", String(FAKE_PORT), "--user", "tapo", "--pass", PASS],
+      ["bun", join(import.meta.dir, "../../scripts/fake-camera.ts"), "--port", String(FAKE_PORT), "--user", "tapo", "--pass", PASS, "--dual"],
       { stdout: "pipe", stderr: "inherit" },
     );
     const reader = fake.stdout.getReader();
@@ -69,6 +69,13 @@ describe.skipIf(!hasTools)("probeCamera（需要 ffmpeg 與 mediamtx）", () => 
     expect(result.sub).toMatchObject({ videoCodec: "h264", width: 640, height: 360, audioCodec: "pcm_alaw" });
     const jpeg = Buffer.from(result.snapshotJpegBase64 ?? "", "base64");
     expect([jpeg[0], jpeg[1]]).toEqual([0xff, 0xd8]);
+  });
+
+  test("雙鏡頭 Tapo：測主鏡頭時找到望遠鏡頭，測望遠鏡頭時讀的是它自己的串流", async () => {
+    const tapo = { type: "tapo", host: `127.0.0.1:${FAKE_PORT}`, username: "tapo", password: PASS } as const;
+    const onvif = { timeoutMs: 500 };
+    expect(await probeCamera(tapo, env, { onvif })).toMatchObject({ ok: true, main: { width: 1920 }, sub: { width: 640 }, teleLens: true });
+    expect(await probeCamera({ ...tapo, lens: "tele" }, env, { onvif })).toMatchObject({ ok: true, main: { width: 1280 }, sub: { width: 320 }, teleLens: false });
   });
 
   test("沒有子碼流時 sub 是 null", async () => {

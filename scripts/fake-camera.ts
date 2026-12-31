@@ -1,7 +1,8 @@
 // 模擬 Tapo：獨立的 MediaMTX 加上兩個 ffmpeg 推 testsrc，路徑 /stream1（高解析度）與 /stream2（低解析度）。
+// --dual 模擬雙鏡頭機型：另外推望遠鏡頭的 /stream6 與 /stream7。
 // 用法：bun scripts/fake-camera.ts --port 28555 [--user NAME --pass SECRET] [--ffmpeg ffmpeg] [--mediamtx mediamtx]
 // mediamtx 內建帳密只接受 A-Z 0-9 與 !$()*+.;<=>[]^_-,@#& 這些字元（: / ? 不行）。
-// 兩條串流都上線後，stdout 會印出一行 "READY rtsp://127.0.0.1:<port>"。
+// 全部串流都上線後，stdout 會印出一行 "READY rtsp://127.0.0.1:<port>"。
 // --scene 改用可控的畫面測動作偵測：靜止的彩條加少量雜訊，依時間表（推流開始後的秒數）出現移動物體或亮度突變。
 //   例：--scene "box=20-35;light=60-80;box=100-"。box 是畫面左半中段來回移動的黑色方塊（約占畫面 10%×17%，
 //   x 介於 10% 到 60%、y 介於 40% 到 57%）；light 是整體變亮。結尾省略代表一直持續。
@@ -21,6 +22,7 @@ const { values } = parseArgs({
     ffmpeg: { type: "string", default: "ffmpeg" },
     mediamtx: { type: "string", default: "mediamtx" },
     scene: { type: "string" },
+    dual: { type: "boolean", default: false },
   },
 });
 
@@ -59,6 +61,16 @@ function sceneFilter(spec: string, size: string, rate: number): string {
   return chains.join(";");
 }
 
+const STREAMS = [
+  { name: "stream1", video: "1920x1080", rate: 15, bitrate: "2M" },
+  { name: "stream2", video: "640x360", rate: 10, bitrate: "300k" },
+  ...(values.dual
+    ? [
+        { name: "stream6", video: "1280x720", rate: 15, bitrate: "2M" },
+        { name: "stream7", video: "320x180", rate: 10, bitrate: "300k" },
+      ]
+    : []),
+];
 const port = Number(values.port);
 const { user, pass } = values;
 if ((user === undefined) !== (pass === undefined)) {
@@ -96,9 +108,7 @@ authInternalUsers:
     permissions:
       - action: publish
 ${readUser}paths:
-  stream1:
-  stream2:
-`,
+${STREAMS.map((s) => `  ${s.name}:\n`).join("")}`,
 );
 
 const children = new Set<Bun.Subprocess>();
@@ -131,10 +141,10 @@ void (async () => {
     const lines = buf.split("\n");
     buf = lines.pop() ?? "";
     for (const line of lines) {
-      const m = /\[path (stream[12])\] stream is available/.exec(line);
+      const m = /\[path (stream\d)\] stream is available/.exec(line);
       if (m?.[1] && !online.has(m[1])) {
         online.add(m[1]);
-        if (online.size === 2) console.log(`READY rtsp://127.0.0.1:${port}`);
+        if (online.size === STREAMS.length) console.log(`READY rtsp://127.0.0.1:${port}`);
       }
     }
   }
@@ -164,5 +174,4 @@ function publish(name: string, video: string, rate: number, bitrate: string) {
   void run();
 }
 
-publish("stream1", "1920x1080", 15, "2M");
-publish("stream2", "640x360", 10, "300k");
+for (const s of STREAMS) publish(s.name, s.video, s.rate, s.bitrate);

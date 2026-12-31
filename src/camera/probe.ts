@@ -12,6 +12,8 @@ export interface ProbeOptions {
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
+/** 找第二顆鏡頭只是順便，單鏡頭機型不回應時不能讓測試多等太久 */
+const TELE_TIMEOUT_MS = 5_000;
 
 interface RunResult {
   code: number | null;
@@ -119,10 +121,10 @@ export async function probeCamera(
   const ioTimeout = String(Math.max(1, timeoutMs - 2_000) * 1000);
   const input = (url: string) => ["-rtsp_transport", transport, "-timeout", ioTimeout, "-i", url];
 
-  async function probeStream(url: string): Promise<Outcome<StreamInfo>> {
+  async function probeStream(url: string, limitMs = timeoutMs): Promise<Outcome<StreamInfo>> {
     const r = await run(
       [env.ffprobeBin, "-v", "warning", "-print_format", "json", "-show_streams", ...input(url)],
-      timeoutMs,
+      limitMs,
     );
     if (r.missingBinary) return { ok: false, error: msg("probe.noFfprobe", { bin: env.ffprobeBin }) };
     const detail = stderrTail(r.stderr);
@@ -153,7 +155,14 @@ export async function probeCamera(
     else if (!isTapo) return failure("sub", r.error, r.detail);
   }
 
-  return { ok: true, main: main.value, sub, snapshotJpegBase64: await snapshot(urls.main), onvif: await onvif };
+  const [snapshotJpegBase64, teleLens] = await Promise.all([snapshot(urls.main), hasTeleLens()]);
+  return { ok: true, main: main.value, sub, snapshotJpegBase64, onvif: await onvif, teleLens };
+
+  async function hasTeleLens(): Promise<boolean> {
+    if (conn.type !== "tapo" || conn.lens === "tele") return false;
+    const tele = await probeStream(sourceUrls({ ...conn, lens: "tele" }).main, Math.min(timeoutMs, TELE_TIMEOUT_MS));
+    return tele.ok;
+  }
 
   async function snapshot(url: string): Promise<string | null> {
     const r = await run(

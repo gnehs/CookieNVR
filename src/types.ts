@@ -11,7 +11,17 @@ export interface OnvifEndpoint {
 }
 
 export type CameraConnection =
-  | { type: "tapo"; host: string; username: string; password: string }
+  | {
+      type: "tapo";
+      host: string;
+      username: string;
+      password: string;
+      /**
+       * 雙鏡頭機型（例如 C545D）的第二顆鏡頭：望遠，走 stream6／stream7。沒有這個欄位就是單鏡頭，或雙鏡頭的廣角。
+       * 兩顆鏡頭是兩個畫面，各自加成一台攝影機，錄影、偵測與遮罩才能分開。
+       */
+      lens?: "tele";
+    }
   | {
       type: "rtsp";
       mainUrl: string;

@@ -70,7 +70,7 @@ export interface PtzHub {
   /** 沒給 token 是新增，給了是覆寫；回傳預置點 token 與最新清單 */
   savePreset(id: CameraId, name: string, token?: string): Promise<{ token: string; presets: PtzPreset[] }>;
   removePreset(id: CameraId, token: string): Promise<PtzPreset[]>;
-  /** 鏡頭正在移動，或剛停止不到 3 秒 */
+  /** 鏡頭正在移動，或剛停止不到 3 秒；同一台相機的另一顆鏡頭在動也算 */
   isBusy(id: CameraId): boolean;
   /** 攝影機清單變動後呼叫：已刪除或連線設定變了的，釋放它的控制器 */
   reconcile(cameras: Camera[]): void;
@@ -250,7 +250,15 @@ export function createPtzHub(opts: PtzHubOptions): PtzHub {
       return call(entry, () => getPresets(entry.client));
     },
 
-    isBusy: (id) => motion.isBusy(id),
+    isBusy(id) {
+      if (motion.isBusy(id)) return true;
+      // 雙鏡頭相機的兩顆鏡頭是兩台攝影機、共用一個 ONVIF：從任一台轉動，另一台的畫面也可能在動
+      const moving = [...entries].filter(([other]) => other !== id && motion.isBusy(other));
+      if (moving.length === 0) return false;
+      const c = opts.cameras.get(id);
+      const endpoint = c && onvifEndpointOf(c.config.connection);
+      return !!endpoint && moving.some(([, entry]) => entry.key === keyOf(endpoint));
+    },
 
     reconcile(cameras) {
       const live = new Map(cameras.map((c) => [c.id, c]));

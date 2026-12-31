@@ -1138,6 +1138,8 @@ async function route(req: Request, url: URL): Promise<Response> {
       sub: body.type === "rtsp" && !body.subUrl ? null : { videoCodec: "h264", width: 640, height: 360, fps: 15, audioCodec: null },
       snapshotJpegBase64: snapB64,
       onvif: onvifProbeOf(body),
+      // 主機含 dual → 雙鏡頭機型
+      teleLens: tapo && body.lens !== "tele" && host.includes("dual"),
     } satisfies ProbeResult);
   }
   mm = path.match(/^\/cameras\/([^/]+)$/);

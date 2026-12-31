@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { msg } from "../../../src/messages/index.ts";
 import type { CameraConfig } from "../../../src/types.ts";
-import { connKey, detectSummary, draftOf, editReducer, errorCard, invalidFields, planSave, probeFailure, sectionChanged, validate, type SectionEdit, type SectionKey } from "./form-model.ts";
+import { connKey, detectSummary, draftOf, editReducer, errorCard, invalidFields, planSave, probeFailure, sectionChanged, teleDraftOf, validate, type SectionEdit, type SectionKey } from "./form-model.ts";
 
 const rtsp: CameraConfig = {
   name: "前門",
@@ -128,6 +128,21 @@ describe("editReducer", () => {
     const failed = editReducer(s, { type: "fail", error: { summary: "連不上" } })!;
     expect(failed.status).toBe("editing");
     expect(failed.error?.summary).toBe("連不上");
+  });
+});
+
+describe("Tapo lens", () => {
+  const main: CameraConfig = { ...rtsp, name: "Yard", connection: { type: "tapo", host: "10.0.0.9", username: "a", password: "b" } };
+
+  test("the telephoto draft reuses the connection, renames the camera and saves the lens", () => {
+    const r = validate(teleDraftOf(main), null, undefined);
+    if (!("config" in r)) throw new Error(r.error.summary);
+    expect(r.config.name).toBe("Yard telephoto");
+    expect(r.conn).toEqual({ type: "tapo", host: "10.0.0.9", username: "a", password: "b", lens: "tele" });
+  });
+
+  test("switching the lens needs a new connection test", () => {
+    expect(planSave(editing("conn", main, { tapoLens: "tele" }), main, undefined)).toMatchObject({ test: { lens: "tele" } });
   });
 });
 

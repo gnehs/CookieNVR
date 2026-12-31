@@ -7,7 +7,7 @@ export function sourceUrls(conn: CameraConnection): { main: string; sub: string 
   const auth = `${encodeURIComponent(conn.username)}:${encodeURIComponent(conn.password)}`;
   const { host, port } = splitHostPort(conn.host);
   const base = `rtsp://${auth}@${host}:${port}`;
-  return { main: `${base}/stream1`, sub: `${base}/stream2` };
+  return conn.lens === "tele" ? { main: `${base}/stream6`, sub: `${base}/stream7` } : { main: `${base}/stream1`, sub: `${base}/stream2` };
 }
 
 /**

@@ -14,6 +14,7 @@ export interface Fields {
   tapoHost: string;
   tapoUser: string;
   tapoPass: string;
+  tapoLens: "main" | "tele";
   mainUrl: string;
   subUrl: string;
   transport: "tcp" | "udp";
@@ -45,7 +46,7 @@ export type SectionKey = "basic" | "conn" | "rec" | "detect" | "ptz";
 /** 每個區塊管哪些欄位：儲存一個區塊時只把這些欄位換進目前的設定 */
 const SECTION_FIELDS: Record<SectionKey, readonly (keyof Draft)[]> = {
   basic: ["name", "enabled"],
-  conn: ["type", "tapoHost", "tapoUser", "tapoPass", "mainUrl", "subUrl", "transport", "onvifOn", "ovHost", "ovPort", "ovUser", "ovPass", "recDirect"],
+  conn: ["type", "tapoHost", "tapoUser", "tapoPass", "tapoLens", "mainUrl", "subUrl", "transport", "onvifOn", "ovHost", "ovPort", "ovUser", "ovPass", "recDirect"],
   rec: ["recEnabled", "recAudio"],
   detect: ["detect"],
   ptz: ["ptz"],
@@ -53,10 +54,16 @@ const SECTION_FIELDS: Record<SectionKey, readonly (keyof Draft)[]> = {
 
 export const DEFAULT_PTZ: PtzPrefs = { mode: "auto", speed: 0.5, invertPan: false, invertTilt: false };
 
+/** 加完雙鏡頭的主鏡頭後接著加望遠鏡頭：同一台相機的連線與錄影設定照抄，只換名稱與鏡頭 */
+export function teleDraftOf(c: CameraConfig): Draft {
+  const { name } = c;
+  return { ...draftOf(c), name: t`${name} telephoto`, tapoLens: "tele", detect: null, ptz: undefined };
+}
+
 export function draftOf(c: CameraConfig | null): Draft {
   const d: Draft = {
     type: "tapo", name: "", enabled: true,
-    tapoHost: "", tapoUser: "", tapoPass: "",
+    tapoHost: "", tapoUser: "", tapoPass: "", tapoLens: "main",
     mainUrl: "", subUrl: "", transport: "tcp",
     onvifOn: false, ovHost: "", ovPort: "80", ovUser: "", ovPass: "",
     recEnabled: true, recAudio: true, recDirect: false,
@@ -76,6 +83,7 @@ export function draftOf(c: CameraConfig | null): Draft {
     d.tapoHost = conn.host;
     d.tapoUser = conn.username;
     d.tapoPass = conn.password;
+    d.tapoLens = conn.lens ?? "main";
   } else {
     d.type = "rtsp";
     d.mainUrl = conn.mainUrl;
@@ -113,8 +121,8 @@ export function errorCard(e: FormError | null): SectionKey | null {
 
 export const invalidFields = (e: FormError | null): FieldKey[] => (e?.field ? [e.field.key, ...e.field.also] : []);
 
-/** 改了標紅的欄位、或換了攝影機類型，原本的錯誤就不再適用 */
-export const clearsError = (e: FormError | null, patch: Partial<Draft>) => !!e && ("type" in patch || invalidFields(e).some((k) => k in patch));
+/** 改了標紅的欄位、或換了攝影機類型或鏡頭，原本的錯誤就不再適用 */
+export const clearsError = (e: FormError | null, patch: Partial<Draft>) => !!e && ("type" in patch || "tapoLens" in patch || invalidFields(e).some((k) => k in patch));
 
 const fieldError = (key: FieldKey, message: string, summary = t`Fix the highlighted fields`): FormError => ({ summary, field: { key, message, also: [] } });
 
@@ -123,7 +131,9 @@ export function toConnection(d: Fields): { conn: CameraConnection } | { error: F
     if (!d.tapoHost.trim()) return { error: fieldError("tapoHost", t`Enter the camera's IP address`) };
     if (!d.tapoUser.trim()) return { error: fieldError("tapoUser", t`Enter the camera username`) };
     if (!d.tapoPass) return { error: fieldError("tapoPass", t`Enter the camera password`) };
-    return { conn: { type: "tapo", host: d.tapoHost.trim(), username: d.tapoUser.trim(), password: d.tapoPass } };
+    const conn: CameraConnection = { type: "tapo", host: d.tapoHost.trim(), username: d.tapoUser.trim(), password: d.tapoPass };
+    if (d.tapoLens === "tele") conn.lens = "tele";
+    return { conn };
   }
   const main = d.mainUrl.trim();
   if (!/^rtsps?:\/\/\S+$/i.test(main)) return { error: fieldError("mainUrl", t`Enter a stream URL starting with rtsp://`) };
@@ -252,7 +262,7 @@ export const basicSummary = (d: Draft, existing: boolean) => `${d.name.trim() ||
 
 export function connSummary(d: Draft): string {
   const host = d.type === "tapo" ? d.tapoHost.trim() : hostOf(d.mainUrl);
-  return `${d.type === "tapo" ? "Tapo" : t`Other camera`} · ${host || t`No address yet`}${d.type === "rtsp" && d.onvifOn ? ` · ${t`Uses ONVIF`}` : ""}`;
+  return `${d.type === "tapo" ? "Tapo" : t`Other camera`} · ${host || t`No address yet`}${d.type === "tapo" && d.tapoLens === "tele" ? ` · ${t`Telephoto lens`}` : ""}${d.type === "rtsp" && d.onvifOn ? ` · ${t`Uses ONVIF`}` : ""}`;
 }
 
 export const connAdvancedSummary = (d: Draft) =>
@@ -282,7 +292,7 @@ export function detectSummary(d: DetectConfig, objects: string | null): string {
 export function describeConn(conn: CameraConnection): string {
   if (conn.type === "tapo") {
     const host = conn.host;
-    return t`Tapo, host ${host}`;
+    return t`Tapo, host ${host}` + (conn.lens === "tele" ? `, ${t`Telephoto lens`}` : "");
   }
   const host = hostOf(conn.mainUrl);
   const transport = conn.transport.toUpperCase();
@@ -306,7 +316,7 @@ type ProbeFailure = Extract<ProbeResult, { ok: false }>;
 /** 測試連線失敗：錯誤掛在對應的欄位，原文只放進「複製錯誤內容」 */
 export function probeFailure(conn: CameraConnection, failure: ProbeFailure): FormError {
   const tapo = conn.type === "tapo";
-  const help = explainProbe(failure, conn.type);
+  const help = explainProbe(failure, conn);
   const target: Record<NonNullable<ProbeField>, [FieldKey, FieldKey[]]> = {
     host: [tapo ? "tapoHost" : "mainUrl", []],
     url: [tapo ? "tapoHost" : "mainUrl", []],

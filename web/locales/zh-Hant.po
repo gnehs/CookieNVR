@@ -441,6 +441,10 @@ msgstr "{name}沒在錄影"
 msgid "{name} is offline"
 msgstr "{name}連不上"
 
+#: web/pages/settings-cameras/form-model.ts
+msgid "{name} telephoto"
+msgstr "{name} 望遠"
+
 #: web/pages/settings-cameras/StatesSection.tsx
 msgid "{name}: {state}"
 msgstr "{name}：{state}"
@@ -776,6 +780,10 @@ msgstr "新增分區"
 #: web/pages/states/NewSensorPage.tsx
 msgid "Add state sensor"
 msgstr "新增狀態感應器"
+
+#: web/pages/settings-cameras/CameraFormPage.tsx
+msgid "Add telephoto lens"
+msgstr "加入望遠鏡頭"
 
 #: web/pages/settings-cameras/HomekitSection.tsx
 msgid "Add to Apple Home"
@@ -2264,6 +2272,10 @@ msgstr "畫出不需要辨識物件的範圍，例如停車格。裡面照樣偵
 msgid "Dropped \"{name}\""
 msgstr "已放下「{name}」"
 
+#: web/pages/settings-cameras/fields.tsx
+msgid "Dual-lens models such as the C545D have two pictures. Add each lens as its own camera."
+msgstr "C545D 這類雙鏡頭機型有兩個畫面，兩顆鏡頭要各自加成一台攝影機。"
+
 #: web/states/ClassesEditor.tsx
 msgid "e.g. Closed"
 msgstr "例如：關"
@@ -3239,6 +3251,10 @@ msgstr "長度 {length}"
 msgid "Lenient"
 msgstr "寬鬆"
 
+#: web/pages/settings-cameras/fields.tsx
+msgid "Lens"
+msgstr "鏡頭"
+
 #: web/pages/settings-system/SystemPage.tsx
 msgid "Let other apps read camera video"
 msgstr "讓其他 App 讀取攝影機畫面"
@@ -3353,6 +3369,10 @@ msgstr "已複製低畫質串流網址"
 #: web/pages/settings-cameras/form-model.ts
 msgid "Low-quality stream: {message}"
 msgstr "低畫質串流：{message}"
+
+#: web/pages/settings-cameras/fields.tsx
+msgid "Main lens"
+msgstr "主鏡頭"
 
 #: web/app/Shell.tsx
 msgid "Main menu"
@@ -5185,6 +5205,11 @@ msgctxt "object category"
 msgid "Teddy bear"
 msgstr "泰迪熊"
 
+#: web/pages/settings-cameras/fields.tsx
+#: web/pages/settings-cameras/form-model.ts
+msgid "Telephoto lens"
+msgstr "望遠鏡頭"
+
 #: web/pages/settings-cameras/StatesSection.tsx
 msgid "Tell what something in the picture looks like right now, such as whether a roller door is open or closed. Draw the area and label a few frames, and it learns on its own."
 msgstr "判斷畫面上某個東西目前的樣子，例如鐵捲門是開還是關。框出區域、標記幾張畫面，就會自己學會。"
@@ -5693,6 +5718,10 @@ msgstr "瀏覽器不支援這個編碼（{codecs}），無法播放這段錄影�
 msgid "This browser doesn't support this codec, so it can't play this recording."
 msgstr "瀏覽器不支援這個編碼，無法播放這段錄影。"
 
+#: web/pages/settings-cameras/CameraFormPage.tsx
+msgid "This camera also has a telephoto lens. Add it as its own camera to watch and record it."
+msgstr "這台相機還有一顆望遠鏡頭，另外加成一台攝影機就能觀看與錄影。"
+
 #: web/pages/settings-cameras/PtzPrefs.tsx
 msgid "This camera can pan and tilt. Control it from the live view."
 msgstr "這台可以轉動鏡頭，到即時畫面就能操作。"
@@ -5700,6 +5729,10 @@ msgstr "這台可以轉動鏡頭，到即時畫面就能操作。"
 #: web/pages/settings-cameras/PtzPrefs.tsx
 msgid "This camera can pan, tilt, and zoom. Control it from the live view."
 msgstr "這台可以轉動鏡頭與變焦，到即時畫面就能操作。"
+
+#: web/camera-form-logic.ts
+msgid "This camera doesn't have a telephoto lens. Choose \"Main lens\" under \"Lens\"."
+msgstr "這台相機沒有望遠鏡頭，請把「鏡頭」改成「主鏡頭」。"
 
 #: web/server-messages/camera.ts
 msgid "This camera doesn't support continuous movement. Use fine adjust or auto mode"

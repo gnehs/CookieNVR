@@ -1,5 +1,6 @@
 import { t } from "@lingui/core/macro";
 import type { Msg } from "../src/messages/index.ts";
+import type { CameraConnection } from "../src/types.ts";
 
 /** 測試連線失敗時，錯誤要掛在哪一欄 */
 export type ProbeField = "host" | "credentials" | "url" | "subUrl" | null;
@@ -17,9 +18,9 @@ export interface ProbeHelp {
 const busy = () =>
   t`The camera responded but isn't sending video, usually because its stream connections are full (a Tapo allows only about 1 to 2 per quality). Pause Frigate, Home Assistant, other NVRs, or phone apps that connect to this camera directly, then try again. After adding it, other software can use CookieNVR's stream URL instead (copy it from the camera's "Advanced" settings), so it no longer needs to connect to the camera directly.`;
 
-export function explainProbe(failure: { errorMsg: Msg; stream: "main" | "sub" }, type: "tapo" | "rtsp"): ProbeHelp {
+export function explainProbe(failure: { errorMsg: Msg; stream: "main" | "sub" }, conn: Pick<CameraConnection, "type"> & { lens?: "tele" }): ProbeHelp {
   const sub = failure.stream === "sub";
-  const tapo = type === "tapo";
+  const tapo = conn.type === "tapo";
   const at = (field: ProbeField): ProbeField => (sub ? "subUrl" : field);
   const say = (field: ProbeField, message: string): ProbeHelp => ({ field: at(field), message: sub ? t`Low-quality stream: ${message}` : message });
   const hostOrUrl: ProbeField = tapo ? "host" : "url";
@@ -36,6 +37,7 @@ export function explainProbe(failure: { errorMsg: Msg; stream: "main" | "sub" },
     case "probe.forbidden":
       return say("credentials", t`This account isn't allowed to view the video. Check the account's permissions in the camera's settings.`);
     case "probe.notFound":
+      if (conn.lens === "tele") return say("host", t`This camera doesn't have a telephoto lens. Choose "Main lens" under "Lens".`);
       return say(
         hostOrUrl,
         tapo ? t`The camera says it can't find a video stream. Make sure this is a Tapo camera.` : t`Stream not found. Check that the path at the end of the URL (for example /stream1) is correct.`,

@@ -524,15 +524,22 @@ describe("控制器的生命週期", () => {
 
 describe("移動狀態查詢", () => {
   test("持續移動中與停止後都是忙碌，各相機互不影響", async () => {
-    const f = await startFake();
-    const a = onFake(f, "a");
-    const b = onFake(f, "b");
+    const a = onFake(await startFake(), "a");
+    const b = onFake(await startFake(), "b");
     expect(hub.isBusy(a.id)).toBe(false);
     await hub.move(a.id, { pan: 1, tilt: 0, zoom: 0 });
     expect(hub.isBusy(a.id)).toBe(true);
     expect(hub.isBusy(b.id)).toBe(false);
     await hub.stop(a.id);
     expect(hub.isBusy(a.id)).toBe(true);
+  });
+
+  test("同一台相機的兩顆鏡頭：從一台轉動，另一台也算忙碌", async () => {
+    const f = await startFake();
+    const wide = onFake(f, "wide");
+    const tele = onFake(f, "tele");
+    await hub.move(wide.id, { pan: 1, tilt: 0, zoom: 0 });
+    expect(hub.isBusy(tele.id)).toBe(true);
   });
 
   test("前往預置點也算移動；失敗的指令不算", async () => {

@@ -19,7 +19,7 @@ import { ErrorBox, PageError, QueryGate } from "../../ui/states.tsx";
 import { SettingsSubpage } from "../settings/SettingsLayout.tsx";
 import { CameraEditPage } from "./CameraEditPage.tsx";
 import { BasicFields, ConnFields, RecFields, useFocusError } from "./fields.tsx";
-import { basicSummary, clearsError, connSummary, draftOf, errorCard, probeFailure, recSummary, streamLine, validate, type Draft, type FormError } from "./form-model.ts";
+import { basicSummary, clearsError, connSummary, draftOf, errorCard, probeFailure, recSummary, streamLine, teleDraftOf, validate, type Draft, type FormError } from "./form-model.ts";
 import { PtzSupportNote } from "./PtzPrefs.tsx";
 
 export type CameraFormMode = "welcome" | "new" | "edit";
@@ -29,7 +29,7 @@ type Probed = Extract<ProbeResult, { ok: true }>;
 /** 送出的進度：測試連線、儲存，成功後換成結果頁 */
 type Phase = { kind: "editing" } | { kind: "testing" } | { kind: "saving" } | { kind: "done"; cam: CameraDto; probe: Probed };
 
-function SuccessView({ cam, probe, onAgain }: { cam: CameraDto; probe: Probed; onAgain: () => void }) {
+function SuccessView({ cam, probe, onAgain, onAddTele }: { cam: CameraDto; probe: Probed; onAgain: () => void; onAddTele: () => void }) {
   const { t } = useLingui();
   const c = cam.config;
   const name = c.name;
@@ -60,6 +60,12 @@ function SuccessView({ cam, probe, onAgain }: { cam: CameraDto; probe: Probed; o
             {c.enabled && c.record.enabled ? t`Recording started` : t`Connected`}
           </p>
           <PtzSupportNote onvif={probe.onvif} />
+          {probe.teleLens ? (
+            <p className="success-note">
+              <Icon name="info" size={16} />
+              {t`This camera also has a telephoto lens. Add it as its own camera to watch and record it.`}
+            </p>
+          ) : null}
           <details className="spec-details">
             <summary>{t`Details`}</summary>
             <dl className="spec">
@@ -70,7 +76,12 @@ function SuccessView({ cam, probe, onAgain }: { cam: CameraDto; probe: Probed; o
             </dl>
           </details>
           <div className="success-actions">
-            <ButtonLink to="/cameras" variant="primary">
+            {probe.teleLens ? (
+              <Button variant="primary" onClick={onAddTele}>
+                <span>{t`Add telephoto lens`}</span>
+              </Button>
+            ) : null}
+            <ButtonLink to="/cameras" variant={probe.teleLens ? undefined : "primary"}>
               {t`Done`}
             </ButtonLink>
             <Link className="text-link" to="/settings/cameras/new" onClick={onAgain}>
@@ -84,14 +95,13 @@ function SuccessView({ cam, probe, onAgain }: { cam: CameraDto; probe: Probed; o
 }
 
 /** 新增攝影機（含首次使用的 /welcome）：基本、連線、錄影一次填完，測試連線成功才儲存 */
-function NewCameraForm({ welcome, onAgain }: { welcome: boolean; onAgain: () => void }) {
+function NewCameraForm({ welcome, initial, onAgain }: { welcome: boolean; initial: Draft; onAgain: (initial: Draft) => void }) {
   const { t } = useLingui();
   const qc = useQueryClient();
   const listHref = welcome ? "/cameras" : "/settings/cameras";
   const siteName = useSiteName();
 
-  const [saved] = useState(() => draftOf(null));
-  const [draft, setDraft] = useState(saved);
+  const [draft, setDraft] = useState(initial);
   const [error, setError] = useState<FormError | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "editing" });
 
@@ -102,7 +112,7 @@ function NewCameraForm({ welcome, onAgain }: { welcome: boolean; onAgain: () => 
   useFocusError(form, error);
 
   // 離開前提醒：有改過、而且還沒存好
-  const unsaved = phase.kind !== "done" && JSON.stringify(draft) !== JSON.stringify(saved);
+  const unsaved = phase.kind !== "done" && JSON.stringify(draft) !== JSON.stringify(initial);
   const unsavedRef = useRef(unsaved);
   unsavedRef.current = unsaved;
   useBlocker({
@@ -144,7 +154,7 @@ function NewCameraForm({ welcome, onAgain }: { welcome: boolean; onAgain: () => 
     }
   };
 
-  if (phase.kind === "done") return <SuccessView cam={phase.cam} probe={phase.probe} onAgain={onAgain} />;
+  if (phase.kind === "done") return <SuccessView cam={phase.cam} probe={phase.probe} onAgain={() => onAgain(draftOf(null))} onAddTele={() => onAgain(teleDraftOf(phase.cam.config))} />;
 
   const body = (
     <form ref={form} className="cam-form" noValidate onSubmit={submit}>
@@ -179,7 +189,7 @@ function NewCameraForm({ welcome, onAgain }: { welcome: boolean; onAgain: () => 
           <span>{siteName}</span>
         </div>
         <header className="onboard-head">
-          <h1>{t`Add your first camera`}</h1>
+          <h1>{initial.tapoLens === "tele" ? t`Add telephoto lens` : t`Add your first camera`}</h1>
           <p>{t`When you're done, press "Test and save". If the connection works, it's saved and starts recording right away.`}</p>
         </header>
         {body}
@@ -200,10 +210,11 @@ function NewCameraForm({ welcome, onAgain }: { welcome: boolean; onAgain: () => 
 export function CameraFormPage({ id, mode }: { id: string | null; mode: CameraFormMode }) {
   const { t } = useLingui();
   const cams = useQuery({ ...camerasQuery, enabled: id !== null });
-  const [round, setRound] = useState(0);
+  /** 每次「再加一台」換一份起始內容，表單整個重來 */
+  const [start, setStart] = useState(() => ({ round: 0, initial: draftOf(null) }));
   // 刪除後快取裡已經沒有這台，但還沒換頁；別閃一下「找不到」
   const cam = useRetainedItem(cams.data, (c) => c.id === id);
-  if (id === null) return <NewCameraForm key={`new-${round}`} welcome={mode === "welcome"} onAgain={() => setRound((n) => n + 1)} />;
+  if (id === null) return <NewCameraForm key={`new-${start.round}`} welcome={mode === "welcome"} initial={start.initial} onAgain={(initial) => setStart((s) => ({ round: s.round + 1, initial }))} />;
   return (
     <QueryGate queries={[cams]}>
       {() => (cam ? <CameraEditPage key={id} camera={cam} /> : <ErrorBox error={new PageError(t`Camera not found`, t`It may have been deleted.`, { label: t`Back to cameras`, to: "/settings/cameras" })} />)}

@@ -131,7 +131,15 @@ export type OnvifProbeDto =
   | { state: "unavailable"; kind: OnvifErrorKind; message: string; msg: Msg };
 
 export type ProbeResult =
-  | { ok: true; main: StreamInfo; sub: StreamInfo | null; snapshotJpegBase64: string | null; onvif: OnvifProbeDto }
+  | {
+      ok: true;
+      main: StreamInfo;
+      sub: StreamInfo | null;
+      snapshotJpegBase64: string | null;
+      onvif: OnvifProbeDto;
+      /** 測的是 Tapo 的主鏡頭，而且同一台還有望遠鏡頭可以另外加入 */
+      teleLens: boolean;
+    }
   | {
       ok: false;
       /** 中文，帶「主碼流：」「子碼流：」前綴 */

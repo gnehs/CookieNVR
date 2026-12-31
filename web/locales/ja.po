@@ -441,6 +441,10 @@ msgstr "{name}は録画していません"
 msgid "{name} is offline"
 msgstr "{name}に接続できません"
 
+#: web/pages/settings-cameras/form-model.ts
+msgid "{name} telephoto"
+msgstr "{name} 望遠"
+
 #: web/pages/settings-cameras/StatesSection.tsx
 msgid "{name}: {state}"
 msgstr "{name}：{state}"
@@ -776,6 +780,10 @@ msgstr "グループを追加"
 #: web/pages/states/NewSensorPage.tsx
 msgid "Add state sensor"
 msgstr "状態センサーを追加"
+
+#: web/pages/settings-cameras/CameraFormPage.tsx
+msgid "Add telephoto lens"
+msgstr "望遠レンズを追加"
 
 #: web/pages/settings-cameras/HomekitSection.tsx
 msgid "Add to Apple Home"
@@ -2264,6 +2272,10 @@ msgstr "物体を認識しなくてよい範囲（駐車スペースなど）を
 msgid "Dropped \"{name}\""
 msgstr "「{name}」を置きました"
 
+#: web/pages/settings-cameras/fields.tsx
+msgid "Dual-lens models such as the C545D have two pictures. Add each lens as its own camera."
+msgstr "C545D などのデュアルレンズ機種には映像が 2 つあります。レンズごとに別のカメラとして追加してください。"
+
 #: web/states/ClassesEditor.tsx
 msgid "e.g. Closed"
 msgstr "例：閉"
@@ -3239,6 +3251,10 @@ msgstr "長さ {length}"
 msgid "Lenient"
 msgstr "ゆるめ"
 
+#: web/pages/settings-cameras/fields.tsx
+msgid "Lens"
+msgstr "レンズ"
+
 #: web/pages/settings-system/SystemPage.tsx
 msgid "Let other apps read camera video"
 msgstr "他のアプリにカメラ映像の読み取りを許可"
@@ -3353,6 +3369,10 @@ msgstr "低画質ストリーム URL をコピーしました"
 #: web/pages/settings-cameras/form-model.ts
 msgid "Low-quality stream: {message}"
 msgstr "低画質ストリーム：{message}"
+
+#: web/pages/settings-cameras/fields.tsx
+msgid "Main lens"
+msgstr "メインレンズ"
 
 #: web/app/Shell.tsx
 msgid "Main menu"
@@ -5185,6 +5205,11 @@ msgctxt "object category"
 msgid "Teddy bear"
 msgstr "テディベア"
 
+#: web/pages/settings-cameras/fields.tsx
+#: web/pages/settings-cameras/form-model.ts
+msgid "Telephoto lens"
+msgstr "望遠レンズ"
+
 #: web/pages/settings-cameras/StatesSection.tsx
 msgid "Tell what something in the picture looks like right now, such as whether a roller door is open or closed. Draw the area and label a few frames, and it learns on its own."
 msgstr "映像内のものが今どんな状態か（例：シャッターが開いているか閉じているか）を判定します。エリアを囲み、数枚のフレームにラベルを付けると、自動で学習します。"
@@ -5693,6 +5718,10 @@ msgstr "このブラウザーはこのコーデック（{codecs}）に対応し�
 msgid "This browser doesn't support this codec, so it can't play this recording."
 msgstr "このブラウザーはこのコーデックに対応していないため、この録画を再生できません。"
 
+#: web/pages/settings-cameras/CameraFormPage.tsx
+msgid "This camera also has a telephoto lens. Add it as its own camera to watch and record it."
+msgstr "このカメラには望遠レンズもあります。別のカメラとして追加すると、視聴と録画ができます。"
+
 #: web/pages/settings-cameras/PtzPrefs.tsx
 msgid "This camera can pan and tilt. Control it from the live view."
 msgstr "このカメラは首振りに対応しています。ライブ映像から操作できます。"
@@ -5700,6 +5729,10 @@ msgstr "このカメラは首振りに対応しています。ライブ映像か
 #: web/pages/settings-cameras/PtzPrefs.tsx
 msgid "This camera can pan, tilt, and zoom. Control it from the live view."
 msgstr "このカメラは首振りとズームに対応しています。ライブ映像から操作できます。"
+
+#: web/camera-form-logic.ts
+msgid "This camera doesn't have a telephoto lens. Choose \"Main lens\" under \"Lens\"."
+msgstr "このカメラには望遠レンズがありません。「レンズ」で「メインレンズ」を選んでください。"
 
 #: web/server-messages/camera.ts
 msgid "This camera doesn't support continuous movement. Use fine adjust or auto mode"

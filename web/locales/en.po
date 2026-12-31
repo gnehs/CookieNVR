@@ -441,6 +441,10 @@ msgstr "{name} is not recording"
 msgid "{name} is offline"
 msgstr "{name} is offline"
 
+#: web/pages/settings-cameras/form-model.ts
+msgid "{name} telephoto"
+msgstr "{name} telephoto"
+
 #: web/pages/settings-cameras/StatesSection.tsx
 msgid "{name}: {state}"
 msgstr "{name}: {state}"
@@ -776,6 +780,10 @@ msgstr "Add group"
 #: web/pages/states/NewSensorPage.tsx
 msgid "Add state sensor"
 msgstr "Add state sensor"
+
+#: web/pages/settings-cameras/CameraFormPage.tsx
+msgid "Add telephoto lens"
+msgstr "Add telephoto lens"
 
 #: web/pages/settings-cameras/HomekitSection.tsx
 msgid "Add to Apple Home"
@@ -2264,6 +2272,10 @@ msgstr "Draw the areas where objects don't need to be recognized, such as a park
 msgid "Dropped \"{name}\""
 msgstr "Dropped \"{name}\""
 
+#: web/pages/settings-cameras/fields.tsx
+msgid "Dual-lens models such as the C545D have two pictures. Add each lens as its own camera."
+msgstr "Dual-lens models such as the C545D have two pictures. Add each lens as its own camera."
+
 #: web/states/ClassesEditor.tsx
 msgid "e.g. Closed"
 msgstr "e.g. Closed"
@@ -3239,6 +3251,10 @@ msgstr "Length {length}"
 msgid "Lenient"
 msgstr "Lenient"
 
+#: web/pages/settings-cameras/fields.tsx
+msgid "Lens"
+msgstr "Lens"
+
 #: web/pages/settings-system/SystemPage.tsx
 msgid "Let other apps read camera video"
 msgstr "Let other apps read camera video"
@@ -3353,6 +3369,10 @@ msgstr "Low-quality stream URL copied"
 #: web/pages/settings-cameras/form-model.ts
 msgid "Low-quality stream: {message}"
 msgstr "Low-quality stream: {message}"
+
+#: web/pages/settings-cameras/fields.tsx
+msgid "Main lens"
+msgstr "Main lens"
 
 #: web/app/Shell.tsx
 msgid "Main menu"
@@ -5185,6 +5205,11 @@ msgctxt "object category"
 msgid "Teddy bear"
 msgstr "Teddy bear"
 
+#: web/pages/settings-cameras/fields.tsx
+#: web/pages/settings-cameras/form-model.ts
+msgid "Telephoto lens"
+msgstr "Telephoto lens"
+
 #: web/pages/settings-cameras/StatesSection.tsx
 msgid "Tell what something in the picture looks like right now, such as whether a roller door is open or closed. Draw the area and label a few frames, and it learns on its own."
 msgstr "Tell what something in the picture looks like right now, such as whether a roller door is open or closed. Draw the area and label a few frames, and it learns on its own."
@@ -5693,6 +5718,10 @@ msgstr "This browser doesn't support this codec ({codecs}), so it can't play thi
 msgid "This browser doesn't support this codec, so it can't play this recording."
 msgstr "This browser doesn't support this codec, so it can't play this recording."
 
+#: web/pages/settings-cameras/CameraFormPage.tsx
+msgid "This camera also has a telephoto lens. Add it as its own camera to watch and record it."
+msgstr "This camera also has a telephoto lens. Add it as its own camera to watch and record it."
+
 #: web/pages/settings-cameras/PtzPrefs.tsx
 msgid "This camera can pan and tilt. Control it from the live view."
 msgstr "This camera can pan and tilt. Control it from the live view."
@@ -5700,6 +5729,10 @@ msgstr "This camera can pan and tilt. Control it from the live view."
 #: web/pages/settings-cameras/PtzPrefs.tsx
 msgid "This camera can pan, tilt, and zoom. Control it from the live view."
 msgstr "This camera can pan, tilt, and zoom. Control it from the live view."
+
+#: web/camera-form-logic.ts
+msgid "This camera doesn't have a telephoto lens. Choose \"Main lens\" under \"Lens\"."
+msgstr "This camera doesn't have a telephoto lens. Choose \"Main lens\" under \"Lens\"."
 
 #: web/server-messages/camera.ts
 msgid "This camera doesn't support continuous movement. Use fine adjust or auto mode"

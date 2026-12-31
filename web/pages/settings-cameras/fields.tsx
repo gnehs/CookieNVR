@@ -115,6 +115,21 @@ export function ConnFields({ kit, existing }: { kit: FieldKit; existing: CameraD
         <SettingRow title={t`Camera IP address`} desc={t`We recommend reserving this address in your router.`} wide error={c.fieldError("tapoHost")} control={c.text("tapoHost", { placeholder: t`For example: 192.168.1.50`, inputMode: "url" })} />
         <SettingRow title={t`Camera username`} wide error={c.fieldError("tapoUser")} control={c.text("tapoUser")} />
         <SettingRow title={t`Camera password`} wide error={c.fieldError("tapoPass")} control={c.secret("tapoPass")} />
+        <SettingRow
+          title={t`Lens`}
+          desc={t`Dual-lens models such as the C545D have two pictures. Add each lens as its own camera.`}
+          control={
+            <Segmented
+              label={t`Lens`}
+              options={[
+                { value: "main", label: t`Main lens` },
+                { value: "tele", label: t`Telephoto lens` },
+              ]}
+              value={draft.tapoLens}
+              onChange={(tapoLens) => set({ tapoLens })}
+            />
+          }
+        />
       </div>
       <div className="set-rows" hidden={!rtsp}>
         <SettingRow title={t`Stream URL`} desc={t`Starts with rtsp://, usually found in the camera's manual or app. You can put the username and password in the URL.`} wide error={c.fieldError("mainUrl")} control={c.url("mainUrl", t`rtsp://username:password@192.168.1.60:554/stream1`)} />

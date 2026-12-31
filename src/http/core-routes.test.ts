@@ -449,6 +449,13 @@ describe("攝影機", () => {
     expect(dto.config).toEqual(camera);
   });
 
+  test("Tapo 的鏡頭會存下來，不認得的鏡頭回 400", async () => {
+    const post = (lens: string) => call("/api/cameras", { method: "POST", ...as(adminCookie), json: { ...tapo, connection: { ...tapo.connection, lens } } });
+    const res = await post("tele");
+    expect(((await res.json()) as CameraDto).config.connection).toEqual({ ...tapo.connection, lens: "tele" } as CameraConfig["connection"]);
+    expect((await post("wide")).status).toBe(400);
+  });
+
   test("測試連線走注入的 probe", async () => {
     const res = await call("/api/cameras/test", { method: "POST", ...as(adminCookie), json: tapo.connection });
     expect(await res.json()).toEqual({ ok: false, error: "unreachable", errorMsg: { code: "raw", params: { text: "unreachable" } }, stream: "main" });

@@ -8,6 +8,13 @@ test("Tapo 由 IP 與帳密推導 stream1 與 stream2", () => {
   });
 });
 
+test("Tapo 的望遠鏡頭走 stream6 與 stream7", () => {
+  expect(sourceUrls({ type: "tapo", host: "192.168.1.20", username: "cam", password: "secret", lens: "tele" })).toEqual({
+    main: "rtsp://cam:secret@192.168.1.20:554/stream6",
+    sub: "rtsp://cam:secret@192.168.1.20:554/stream7",
+  });
+});
+
 test("Tapo 帳密中的特殊字元會被編碼，還原後與原值相同", () => {
   const { main } = sourceUrls({ type: "tapo", host: "10.0.0.5", username: "a b@c", password: "p@ss:w/rd#?%" });
   const url = new URL(main);
