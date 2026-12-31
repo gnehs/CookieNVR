@@ -174,6 +174,8 @@ describe("with a real supervisor", () => {
       const deadline = Date.now() + 15_000;
       const restarted = (id: string) => sup.status().find((w) => w.id === id)?.lastRestart?.reason === "memory";
       while (!(restarted("hog") && restarted("childhog")) && Date.now() < deadline) await Bun.sleep(50);
+      const died = readRestartLog(logDir, 50).filter((r) => r.reason !== "memory").map((r) => `${r.id}: ${r.reason}, code ${r.exitCode}`);
+      expect(died).toEqual([]);
       expect(restarted("hog")).toBe(true);
       expect(restarted("childhog")).toBe(true);
       const normal = sup.status().find((w) => w.id === "normal");

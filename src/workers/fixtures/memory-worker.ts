@@ -10,4 +10,6 @@ function hold(megabytes: number): Uint8Array[] {
 const held = hold(Number(mb));
 if (Number(childMb) > 0) Bun.spawn([process.execPath, import.meta.path, childMb], { stdio: ["ignore", "ignore", "ignore"] });
 console.log(`ready ${held.length}`);
-await new Promise(() => {});
+// A timer, not a promise that never settles: Bun 1.5 ends a process with exit code 13 when only such an await is left.
+// It reads `held` so the blocks stay reachable.
+setInterval(() => held.length, 60_000);
