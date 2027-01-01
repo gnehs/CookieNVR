@@ -456,6 +456,16 @@ describe("攝影機", () => {
     expect((await post("zoom")).status).toBe(400);
   });
 
+  test("修改時沒帶鏡頭就沿用原本的：更新前就開著的頁面不認得這個欄位", async () => {
+    const config = { ...tapo, connection: { ...tapo.connection, lens: "tele" } };
+    const { id } = (await (await call("/api/cameras", { method: "POST", ...as(adminCookie), json: config })).json()) as CameraDto;
+    const ptz = { mode: "auto", speed: 0.5, invertPan: false, invertTilt: true };
+    const res = await call(`/api/cameras/${id}`, { method: "PUT", ...as(adminCookie), json: { ...tapo, ptz } });
+    const saved = ((await res.json()) as CameraDto).config;
+    expect(saved.connection).toEqual(config.connection as CameraConfig["connection"]);
+    expect(saved.ptz?.invertTilt).toBe(true);
+  });
+
   test("測試連線走注入的 probe", async () => {
     const res = await call("/api/cameras/test", { method: "POST", ...as(adminCookie), json: tapo.connection });
     expect(await res.json()).toEqual({ ok: false, error: "unreachable", errorMsg: { code: "raw", params: { text: "unreachable" } }, stream: "main" });

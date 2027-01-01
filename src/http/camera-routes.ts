@@ -76,6 +76,16 @@ export function parseArrangement(value: unknown): CameraArrangement {
   };
 }
 
+/**
+ * 修改時沒帶 lens 就沿用原本的：更新前就開著的頁面不認得這個欄位，會把整份設定少了它送回來，
+ * 望遠鏡頭就變成讀廣角的串流。現在的介面一定會帶，而且既有的攝影機不能換鏡頭。
+ */
+export function keepLens(incoming: CameraConfig, existing: CameraConfig): CameraConfig {
+  const [next, prev] = [incoming.connection, existing.connection];
+  if (next.type !== "tapo" || prev.type !== "tapo" || next.lens || !prev.lens) return incoming;
+  return { ...incoming, connection: { ...next, lens: prev.lens } };
+}
+
 export function cameraRoutes({ cameras, probe, cameraDto: toDto, purgeRecordings, mergeConfig = (c) => c }: CameraDeps): Route[] {
   const find = (raw: string | undefined): Camera => {
     const camera = cameras.get((raw ?? "") as CameraId);
@@ -165,7 +175,7 @@ export function cameraRoutes({ cameras, probe, cameraDto: toDto, purgeRecordings
       access: "admin",
       async handler(ctx) {
         const existing = find(ctx.params.id);
-        const config = mergeConfig(parseCameraConfig(await readJson(ctx.req)), existing.config);
+        const config = mergeConfig(keepLens(parseCameraConfig(await readJson(ctx.req)), existing.config), existing.config);
         return json(toDto(cameras.update(existing.id, config), ctx.req, true));
       },
     },
